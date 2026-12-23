@@ -1,3 +1,4 @@
+import { addDays } from '@/lib/dates'
 import { centres, diningHalls, meals } from './seed'
 import type { Order, OrderLine, OrderStatus } from './types'
 
@@ -60,12 +61,6 @@ export function calculateTotal(lines: OrderLine[]): number {
 function pickStatus(index: number, daysFromToday: number): OrderStatus {
   if (index % 6 === 0) return 'cancelled'
   return daysFromToday < 0 ? 'collected' : 'confirmed'
-}
-
-function addDays(date: string, days: number): string {
-  const result = new Date(`${date}T00:00:00Z`)
-  result.setUTCDate(result.getUTCDate() + days)
-  return result.toISOString().slice(0, 10)
 }
 
 /** The item at this index, starting again from the first item after the last. */
