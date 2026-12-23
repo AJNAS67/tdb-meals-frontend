@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { cancelOrder, getOrders, type OrdersPage, type OrdersQuery } from '@/api'
+import { cancelOrder, collectOrder, getOrders, type OrdersPage, type OrdersQuery } from '@/api'
 
 export function useOrders(query: OrdersQuery) {
   return useQuery({
@@ -12,18 +12,22 @@ export function useOrders(query: OrdersQuery) {
   })
 }
 
-export function useCancelOrder() {
+/** What staff can do with a confirmed order. */
+export type OrderAction = 'collect' | 'cancel'
+
+export function useChangeOrder() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: cancelOrder,
-    onSuccess: (cancelled) => {
+    mutationFn: ({ action, orderId }: { action: OrderAction; orderId: string }) =>
+      action === 'collect' ? collectOrder(orderId) : cancelOrder(orderId),
+    onSuccess: (changed) => {
       // Show the new status at once, even if the reload below fails.
       queryClient.setQueriesData<OrdersPage>(
         { queryKey: ['orders'] },
         (page) =>
           page && {
             ...page,
-            orders: page.orders.map((order) => (order.id === cancelled.id ? cancelled : order)),
+            orders: page.orders.map((order) => (order.id === changed.id ? changed : order)),
           },
       )
       void queryClient.invalidateQueries({ queryKey: ['orders'] })

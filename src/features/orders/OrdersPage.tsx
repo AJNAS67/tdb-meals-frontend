@@ -8,30 +8,52 @@ import { QuerySection } from '@/components/QuerySection'
 import { Reveal } from '@/components/Reveal'
 import { OrderFiltersForm } from './OrderFiltersForm'
 import { OrderList, OrderListSkeleton } from './OrderList'
-import { useCancelOrder, useOrders } from './queries'
+import { useChangeOrder, useOrders, type OrderAction } from './queries'
+import { statusLabels } from './statusLabels'
 import { useOrderFilters } from './useOrderFilters'
 
-/** For dining hall staff, to look up orders as pilgrims arrive. */
+const dialogTexts = {
+  collect: {
+    title: (order: Order) => `Mark order ${order.id} as collected?`,
+    body: (order: Order) => `This records that ${order.pilgrimName} has received the meals. It cannot be undone.`,
+    confirmLabel: 'Mark collected',
+    cancelLabel: 'Not yet',
+    errorText: 'We could not mark the order as collected. Please try again.',
+  },
+  cancel: {
+    title: (order: Order) => `Cancel order ${order.id}?`,
+    body: (order: Order) => `This cancels the meals for ${order.pilgrimName}. It cannot be undone.`,
+    confirmLabel: 'Cancel order',
+    cancelLabel: 'Keep order',
+    errorText: 'We could not cancel the order. Please try again.',
+  },
+}
+
+/** For dining hall staff, to look up orders as pilgrims arrive and record who has collected. */
 export function OrdersPage() {
   const { filters, page, applyFilters, goToPage } = useOrderFilters()
   const orders = useOrders({ ...filters, page })
-  const cancellation = useCancelOrder()
-  const [orderToCancel, setOrderToCancel] = useState<Order | null>(null)
+  const change = useChangeOrder()
+  const [dialog, setDialog] = useState<{ action: OrderAction; order: Order } | null>(null)
+  const dialogText = dialog && dialogTexts[dialog.action]
   const headingRef = useRef<HTMLHeadingElement>(null)
 
-  function openDialog(order: Order) {
-    cancellation.reset()
-    setOrderToCancel(order)
+  function openDialog(action: OrderAction, order: Order) {
+    change.reset()
+    setDialog({ action, order })
   }
 
-  function confirmCancel(order: Order) {
-    cancellation.mutate(order.id, {
-      onSuccess: () => {
-        // The order's Cancel button is gone, so once the dialog has closed, move focus to the heading.
-        flushSync(() => setOrderToCancel(null))
-        headingRef.current?.focus({ preventScroll: true })
+  function confirmChange(action: OrderAction, order: Order) {
+    change.mutate(
+      { action, orderId: order.id },
+      {
+        onSuccess: () => {
+          // The order's buttons are gone, so once the dialog has closed, move focus to the heading.
+          flushSync(() => setDialog(null))
+          headingRef.current?.focus({ preventScroll: true })
+        },
       },
-    })
+    )
   }
 
   return (
@@ -43,7 +65,7 @@ export function OrdersPage() {
         <OrderFiltersForm filters={filters} onApply={applyFilters} />
       </Reveal>
       <p role="status" className="sr-only">
-        {cancellation.data && `Order ${cancellation.data.id} is cancelled.`}
+        {change.data && `Order ${change.data.id} is ${statusLabels[change.data.status].toLowerCase()}.`}
       </p>
       <QuerySection
         label="Order list"
@@ -59,7 +81,7 @@ export function OrdersPage() {
             <OrderList
               orders={orders.data.orders}
               isOutdated={orders.isPlaceholderData}
-              onCancel={openDialog}
+              onAction={openDialog}
             />
             {orders.data.pageCount > 1 && (
               <Pagination
@@ -72,17 +94,17 @@ export function OrdersPage() {
           </div>
         )}
       </QuerySection>
-      {orderToCancel && (
+      {dialog && dialogText && (
         <ConfirmDialog
-          title={`Cancel order ${orderToCancel.id}?`}
-          confirmLabel="Cancel order"
-          cancelLabel="Keep order"
-          isPending={cancellation.isPending}
-          errorMessage={cancellation.error ? describeError(cancellation.error) : undefined}
-          onConfirm={() => confirmCancel(orderToCancel)}
-          onCancel={() => setOrderToCancel(null)}
+          title={dialogText.title(dialog.order)}
+          confirmLabel={dialogText.confirmLabel}
+          cancelLabel={dialogText.cancelLabel}
+          isPending={change.isPending}
+          errorMessage={change.error ? describeError(change.error, dialogText.errorText) : undefined}
+          onConfirm={() => confirmChange(dialog.action, dialog.order)}
+          onCancel={() => setDialog(null)}
         >
-          This cancels the meals for {orderToCancel.pilgrimName}. It cannot be undone.
+          {dialogText.body(dialog.order)}
         </ConfirmDialog>
       )}
     </div>
@@ -94,8 +116,7 @@ function describeOrders(data: OrdersPageData | undefined): string {
   return data.total === 1 ? '1 order' : `${data.total} orders`
 }
 
-function describeError(error: Error): string {
-  return error instanceof ApiError && error.code === 'INVALID'
-    ? error.message
-    : 'We could not cancel the order. Please try again.'
+/** The API's own reason when it refused, or else the given text. */
+function describeError(error: Error, fallback: string): string {
+  return error instanceof ApiError && error.code === 'INVALID' ? error.message : fallback
 }

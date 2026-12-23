@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { configureMockApi } from '@/api'
 import { resetOrders } from '@/api/orders'
 import { createSeedOrders } from '@/api/seedOrders'
-import { todayInIndia } from '@/lib/dates'
+import { addDays, todayInIndia } from '@/lib/dates'
 import { renderApp } from '@/test/renderApp'
 
 beforeEach(() => resetOrders(createSeedOrders(todayInIndia())))
@@ -179,5 +179,61 @@ describe('cancelling an order', () => {
     configureMockApi({ failureRate: 0 })
     await user.click(within(dialog).getByRole('button', { name: 'Cancel order' }))
     await waitFor(() => expect(row()).toHaveTextContent('Cancelled'))
+  })
+})
+
+describe('collecting an order', () => {
+  /** Opens the dialog for the first order of today. */
+  async function openDialog(user: ReturnType<typeof renderApp>['user']) {
+    const [collect] = await screen.findAllByRole('button', { name: /^Mark collected, order TDB/ })
+    if (!collect) throw new Error('Expected an order that can be collected')
+    const id = collect.getAttribute('aria-label')?.replace('Mark collected, order ', '') ?? ''
+    await user.click(collect)
+    const row = () => screen.getByRole('heading', { name: id }).closest('li')
+    return { id, row, dialog: screen.getByRole('dialog', { name: `Mark order ${id} as collected?` }) }
+  }
+
+  test('a collected order shows as collected without reloading the page, and can no longer be changed', async () => {
+    const { user } = renderApp(`/orders?date=${todayInIndia()}`)
+    const { id, row, dialog } = await openDialog(user)
+    expect(row()).toHaveTextContent('Confirmed')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Mark collected' }))
+
+    await waitFor(() => expect(row()).toHaveTextContent('Collected'))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: new RegExp(id) })).not.toBeInTheDocument()
+    expect(screen.getByText(`Order ${id} is collected.`)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Orders' })).toHaveFocus()
+  })
+
+  test('an order for a later date can be cancelled but not collected', async () => {
+    renderApp(`/orders?status=confirmed&date=${addDays(todayInIndia(), 1)}`)
+
+    expect(await screen.findAllByRole('button', { name: /^Cancel order TDB/ })).not.toHaveLength(0)
+    expect(screen.queryByRole('button', { name: /^Mark collected/ })).not.toBeInTheDocument()
+  })
+
+  test('Not yet changes nothing', async () => {
+    const { user } = renderApp(`/orders?date=${todayInIndia()}`)
+    const { row, dialog } = await openDialog(user)
+
+    await user.click(within(dialog).getByRole('button', { name: 'Not yet' }))
+
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(row()).toHaveTextContent('Confirmed')
+  })
+
+  test('a failed collection keeps the dialog open, and trying again works', async () => {
+    const { user } = renderApp(`/orders?date=${todayInIndia()}`)
+    const { row, dialog } = await openDialog(user)
+    configureMockApi({ failureRate: 1 })
+    await user.click(within(dialog).getByRole('button', { name: 'Mark collected' }))
+    expect(await within(dialog).findByRole('alert')).toHaveTextContent('We could not mark the order as collected.')
+    expect(row()).toHaveTextContent('Confirmed')
+
+    configureMockApi({ failureRate: 0 })
+    await user.click(within(dialog).getByRole('button', { name: 'Mark collected' }))
+    await waitFor(() => expect(row()).toHaveTextContent('Collected'))
   })
 })
