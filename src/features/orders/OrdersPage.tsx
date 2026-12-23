@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ApiError, type Order, type OrdersPage as OrdersPageData } from '@/api'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { PageHeading } from '@/components/PageHeading'
 import { Pagination } from '@/components/Pagination'
 import { QuerySection } from '@/components/QuerySection'
 import { OrderFiltersForm } from './OrderFiltersForm'
@@ -34,9 +35,7 @@ export function OrdersPage() {
 
   return (
     <div className="space-y-4">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
-        Orders
-      </h1>
+      <PageHeading ref={headingRef}>Orders</PageHeading>
       <OrderFiltersForm filters={filters} onApply={applyFilters} />
       <p role="status" className="sr-only">
         {cancellation.data && `Order ${cancellation.data.id} is cancelled.`}

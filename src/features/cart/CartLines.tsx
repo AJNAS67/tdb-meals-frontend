@@ -30,7 +30,7 @@ export function CartLines({ lines, total, isLocked, onRemoved }: CartLinesProps)
         {lines.map((line) => (
           <li key={line.mealId} className="rounded-xl border border-line/40 bg-surface p-4">
             <div className="flex justify-between gap-4">
-              <h2 className="min-w-0 font-semibold wrap-break-word">{line.name}</h2>
+              <h2 className="min-w-0 font-semibold">{line.name}</h2>
               {line.isAvailable && <p className="font-bold">{formatRupees(line.lineTotal)}</p>}
             </div>
             {line.isAvailable ? (

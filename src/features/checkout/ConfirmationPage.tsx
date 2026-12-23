@@ -1,5 +1,5 @@
-import { useEffect, useRef } from 'react'
 import { Link, Navigate, useLocation } from 'react-router'
+import { PageHeading } from '@/components/PageHeading'
 import { formatDate } from '@/lib/dates'
 import { formatRupees } from '@/lib/money'
 import { confirmationSchema } from './confirmationSchema'
@@ -7,11 +7,6 @@ import { confirmationSchema } from './confirmationSchema'
 export function ConfirmationPage() {
   // The order travels with the navigation, so it is still here after a refresh.
   const order = confirmationSchema.safeParse(useLocation().state).data
-  const headingRef = useRef<HTMLHeadingElement>(null)
-
-  // The Place order button is gone, so move focus here. This also announces the result.
-  useEffect(() => headingRef.current?.focus(), [])
-
   if (!order) return <Navigate to="/" replace />
 
   const details = [
@@ -22,9 +17,7 @@ export function ConfirmationPage() {
 
   return (
     <div className="mx-auto max-w-lg space-y-4">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
-        Order placed
-      </h1>
+      <PageHeading>Order placed</PageHeading>
       <div className="rounded-xl border border-success bg-success-soft p-4">
         <p className="font-medium text-success">Order number</p>
         <p className="text-2xl font-bold">{order.id}</p>

@@ -1,0 +1,117 @@
+import { expect, test } from '@playwright/test'
+import { expectAccessible, tabTo } from './helpers'
+
+test('a pilgrim can order with the keyboard alone', async ({ page }) => {
+  const button = (name: string) => page.getByRole('button', { name })
+  const field = (label: string) => page.getByLabel(label, { exact: true })
+  await page.goto('/')
+
+  // Pick a centre by typing its first letters, then search.
+  await tabTo(page, field('Pilgrim centre'))
+  await page.keyboard.type('Pamba')
+  await tabTo(page, field('Search meals'))
+  await page.keyboard.type('lun')
+  await expect(page.getByText('1 meal', { exact: true })).toBeVisible()
+  await tabTo(page, button('Add Veg Lunch Thali'))
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('2 in cart')).toBeVisible()
+
+  await tabTo(page, page.getByRole('link', { name: 'Cart (2)' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Your cart' })).toBeFocused()
+
+  await tabTo(page, button('Increase Veg Lunch Thali'))
+  await page.keyboard.press('Space')
+  await expect(page.getByText('₹180').first()).toBeVisible()
+
+  // Submit too early: focus goes to the first field with a problem.
+  await tabTo(page, button('Place order'))
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('4 fields need attention.')).toBeVisible()
+  await expect(field('Name')).toBeFocused()
+
+  await page.keyboard.type('Lakshmi')
+  await tabTo(page, field('Phone number'))
+  await page.keyboard.type('98765 43210')
+  await tabTo(page, field('Dining hall'))
+  await page.keyboard.type('Main')
+  await tabTo(page, field('Date of the meals'))
+  await page.keyboard.type('01012099')
+  await expect(field('Date of the meals')).toHaveValue('2099-01-01')
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('heading', { name: 'Order placed' })).toBeFocused()
+  await expect(page.getByText('Main Dining Hall, Pamba Pilgrim Centre')).toBeVisible()
+  await expect(page.getByText('₹180')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cart (0)' })).toBeVisible()
+  await expectAccessible(page)
+})
+
+test('Tab never lands on a button hidden behind the cart bar', async ({ page }) => {
+  await page.goto('/?centre=pamba')
+  await page.getByRole('button', { name: 'Add Breakfast' }).click()
+
+  // tabTo checks that each button is not covered.
+  for (const name of ['Dinner', 'Masala Dosa', 'Curd Rice', 'Kanji and Payar', 'Evening Tea and Snack']) {
+    await tabTo(page, page.getByRole('button', { name: `Add ${name}` }))
+  }
+})
+
+test('the meals, cart and form fit the screen and are accessible', async ({ page }) => {
+  await page.goto('/?centre=pamba')
+  await page.getByRole('button', { name: 'Add Veg Lunch Thali' }).click()
+  await expectAccessible(page)
+
+  await page.getByRole('link', { name: 'Cart (1)' }).click()
+  await page.getByLabel('Dining hall', { exact: true }).waitFor()
+  await page.getByRole('button', { name: 'Place order' }).click()
+  await page.getByText('4 fields need attention.').waitFor()
+  await expectAccessible(page)
+
+  await page.goto('/?centre=nilakkal')
+  await page.getByRole('button', { name: 'Add Dinner' }).click()
+  await page.getByRole('dialog', { name: 'Start a new cart?' }).waitFor()
+  await expectAccessible(page)
+})
+
+test('very long names wrap instead of making the page scroll sideways', async ({ page }) => {
+  const lengthenNames = () =>
+    page.locator('main li').evaluateAll((items) => {
+      const names = items.flatMap((item) => Array.from(item.querySelectorAll('h2, p.font-semibold, li')))
+      for (const name of names) name.textContent = 'Thiruvananthapuram'.repeat(4)
+      return names.length
+    })
+
+  await page.goto('/?centre=pamba')
+  await page.getByRole('button', { name: 'Add Dinner' }).click()
+  expect(await lengthenNames()).toBeGreaterThan(0)
+  await expectAccessible(page)
+
+  await page.getByRole('link', { name: 'Cart (1)' }).click()
+  await page.getByLabel('Dining hall', { exact: true }).waitFor()
+  expect(await lengthenNames()).toBeGreaterThan(0)
+  await expectAccessible(page)
+
+  await page.goto('/orders')
+  await page.getByText('50 orders').waitFor()
+  expect(await lengthenNames()).toBeGreaterThan(0)
+  await expectAccessible(page)
+})
+
+test('staff can cancel an order with the keyboard alone', async ({ page }) => {
+  await page.goto('/orders')
+  const cancel = page.getByRole('button', { name: /^Cancel order TDB/ }).first()
+  await cancel.waitFor()
+  await expectAccessible(page)
+  const orderId = (await cancel.getAttribute('aria-label'))?.replace('Cancel order ', '') ?? ''
+
+  await tabTo(page, cancel)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Keep order' })).toBeFocused()
+  await tabTo(page, page.getByRole('button', { name: 'Cancel order', exact: true }))
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('heading', { name: 'Orders' })).toBeFocused()
+  await expect(page.getByRole('listitem').filter({ hasText: orderId })).toContainText('Cancelled')
+})

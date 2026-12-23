@@ -72,6 +72,7 @@ e2e/            Playwright
 | `ConfirmDialog` (native `<dialog>`) | P2 | P4 |
 | `Alert` | P3 | `QuerySection`, P4 |
 | `Pagination` | P4 | Orders |
+| `PageHeading` (heading, tab title, focus target) | P5 | Every page |
 
 ## Design
 
@@ -182,12 +183,17 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 
 Labels, focus styles and error links are built from P1. This phase proves and completes them.
 
-- [ ] Sticky cart bar on phones that never covers the focused item; long names wrap
-- [ ] Skip link, page titles, focus moved to the heading on page change
-- [ ] Focus kept after Remove, Try again and Cancel order, when the button pressed disappears
-- [ ] A failed submit focuses the first invalid field and announces the number of errors
-- [ ] `test:e2e` script with Playwright at 360 px and desktop: no horizontal scroll, whole order by keyboard only, axe checks including contrast
-- [ ] Written keyboard walkthrough in the PR; README PR links completed on this branch, after PR 5 is opened, so main gets no direct commit
+- [x] Sticky cart bar on phones that never covers the focused item; long names wrap
+- [x] Skip link, page titles, focus moved to the heading on page change
+- [x] Focus kept after Remove, Try again and Cancel order, when the button pressed disappears
+- [x] A failed submit focuses the first invalid field and announces the number of errors
+- [x] `test:e2e` script with Playwright at 360 px and desktop: no horizontal scroll, whole order by keyboard only, axe checks including contrast
+- [x] Written keyboard walkthrough in the PR; README PR links completed on this branch, after PR 5 is opened, so main gets no direct commit
+
+**Decisions**
+- Focus moves to the heading when the page changes, but not when only a filter changes.
+- The cart bar is shown below 1024 px. On wider screens the cart link in the header is enough.
+- Browser tests run on a separate build with random failures switched off, in the installed Google Chrome.
 
 ## PR workflow
 
@@ -215,3 +221,4 @@ Add a row only when something really happened. This is used in the walkthrough.
 | P3 | Emptied the cart as soon as navigation finished | "Your cart is empty" flashed up before the confirmation appeared | The confirmation is now drawn first (`flushSync`) |
 | P3 | A test checked the "Placing order…" state during a 50 ms delay | It passed or failed depending on how busy the machine was | The order now stays pending for the whole test |
 | P4 | The Clear button only removed filters from the URL | Text that was typed but not searched for stayed in the form | Clear now also empties the form, with a test |
+| P5 | Meal cards in a grid without a fixed column rule | A very long meal name made the page 344 px too wide on a phone | The grids now have `grid-cols-1`, and long words wrap everywhere, with a browser test |

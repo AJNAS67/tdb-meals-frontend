@@ -12,8 +12,8 @@ Built with React, TypeScript (strict) and Vite. There is no backend: a mock API 
 | P1 | Meals list | Merged | [#1](https://github.com/AJNAS67/tdb-meals-frontend/pull/1) |
 | P2 | Cart and order form | Merged | [#2](https://github.com/AJNAS67/tdb-meals-frontend/pull/2) |
 | P3 | Order confirmation | Merged | [#3](https://github.com/AJNAS67/tdb-meals-frontend/pull/3) |
-| P4 | Orders list | In review | |
-| P5 | Mobile and accessibility | Not started | |
+| P4 | Orders list | Merged | [#4](https://github.com/AJNAS67/tdb-meals-frontend/pull/4) |
+| P5 | Mobile and accessibility | Done | [#5](https://github.com/AJNAS67/tdb-meals-frontend/pull/5) |
 
 ## Run it
 
@@ -28,7 +28,7 @@ npm run dev
 |---|---|
 | `npm run build` | Type-checks and builds for production |
 | `npm test` | Unit and component tests |
-| `npm run test:e2e` | Browser tests: 360 px layout, keyboard, accessibility (from P5) |
+| `npm run test:e2e` | Browser tests: 360 px layout, keyboard, accessibility. Needs Google Chrome installed |
 | `npm run lint` | Lint checks |
 
 ## Mock API
@@ -65,6 +65,7 @@ Screens use only `src/api/index.ts`, so a real backend can replace the mock with
 - **One centre per cart:** dining halls belong to a centre. The app asks before replacing a cart from another centre.
 - **Dates use Indian time:** "not in the past" is checked against today's date in India.
 - **Filters live in the URL:** the orders page keeps its filters and page number after a refresh.
+- **Accessible by test:** browser tests place an order with the keyboard alone and check contrast, labels and sideways scrolling at 360 px and on desktop.
 - **Out of scope:** payment and staff login.
 
 The reasons, assumptions and phases are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).

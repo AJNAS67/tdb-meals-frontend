@@ -19,8 +19,14 @@
 }
 
 @layer base {
+  /* Keeps a focused element from ending up under the sticky cart bar. */
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+
   body {
-    @apply min-h-dvh bg-canvas text-ink antialiased;
+    /* Very long words, such as names, wrap instead of widening the page. */
+    @apply min-h-dvh bg-canvas wrap-break-word text-ink antialiased;
   }
 
   /* The gap keeps the blue ring readable next to the dark primary button. */

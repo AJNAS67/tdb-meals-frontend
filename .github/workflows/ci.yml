@@ -15,7 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, build, test]
+        task: [lint, build, test, 'test:e2e']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
