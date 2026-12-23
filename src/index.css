@@ -34,4 +34,112 @@
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
   }
+
+  /* DateField has its own calendar button, so hide the one Chrome, Edge and Safari add. */
+  input[type='date']::-webkit-calendar-picker-indicator {
+    display: none;
+  }
+}
+
+/*
+ * The list that a dropdown opens. It is still a real select, so the keyboard, screen readers and
+ * forms work as usual. A browser without base-select shows its own list instead.
+ * These rules are outside the layers because they must win over the classes in Field.
+ */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+
+  select {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  select::picker-icon {
+    content: '';
+    width: 0.625rem;
+    height: 0.625rem;
+    flex-shrink: 0;
+    margin: -0.25rem 0.25rem 0 auto;
+    border: solid var(--color-primary);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+  }
+
+  select:open::picker-icon {
+    margin-top: 0.375rem;
+    rotate: 225deg;
+  }
+
+  select::picker(select) {
+    width: anchor-size(width);
+    margin-block: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: var(--color-surface);
+    box-shadow: 0 8px 24px rgb(28 25 23 / 0.16);
+  }
+
+  option {
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    white-space: normal;
+  }
+
+  /* The placeholder, such as "Select a centre", is not a real choice. */
+  option:disabled {
+    display: none;
+  }
+
+  option:hover,
+  option:focus-visible {
+    background: var(--color-canvas);
+    color: var(--color-primary);
+  }
+
+  option:focus-visible {
+    outline-offset: -3px;
+  }
+
+  option:checked {
+    background: var(--color-primary);
+    color: var(--color-surface);
+  }
+
+  option::checkmark {
+    order: 1;
+    margin-left: auto;
+  }
+}
+
+/* On a phone the calendar is in the middle of the screen. With more room it opens at its field. */
+.date-field {
+  anchor-name: --date-field;
+  anchor-scope: --date-field;
+}
+
+@media (width >= 40rem) {
+  @supports (anchor-scope: --date-field) {
+    .calendar-dialog {
+      position-anchor: --date-field;
+      inset: anchor(bottom) auto auto anchor(left);
+      margin: 0.25rem 0;
+      position-try-fallbacks: flip-block, --screen-centre;
+    }
+
+    .calendar-dialog::backdrop {
+      background: transparent;
+    }
+  }
+}
+
+/* Used when the calendar fits neither below nor above its field. */
+@position-try --screen-centre {
+  inset: 0;
+  margin: auto;
 }

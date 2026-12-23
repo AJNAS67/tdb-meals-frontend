@@ -115,3 +115,44 @@ test('staff can cancel an order with the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Orders' })).toBeFocused()
   await expect(page.getByRole('listitem').filter({ hasText: orderId })).toContainText('Cancelled')
 })
+
+test('the dropdown list and the calendar fit the screen and work with the keyboard', async ({ page }) => {
+  await page.goto('/')
+  const centre = page.getByLabel('Pilgrim centre', { exact: true })
+  await tabTo(page, centre)
+  await page.keyboard.press('Space')
+  await expect(page.getByRole('option', { name: 'Nilakkal Pilgrim Centre' })).toBeVisible()
+  await expectAccessible(page)
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(centre).toHaveValue(/pamba|nilakkal/)
+
+  await page.goto('/?centre=pamba')
+  await page.getByRole('button', { name: 'Add Dinner' }).click()
+  await page.getByRole('link', { name: 'Cart (1)' }).click()
+  const date = page.getByLabel('Date of the meals', { exact: true })
+  const calendar = page.getByRole('dialog', { name: 'Date of the meals' })
+
+  // Escape closes the calendar and gives focus back.
+  const openButton = page.getByRole('button', { name: 'Open calendar' })
+  await tabTo(page, openButton)
+  await page.keyboard.press('Enter')
+  await expect(calendar).toBeInViewport({ ratio: 1 })
+  await expectAccessible(page)
+  await page.keyboard.press('Escape')
+  await expect(calendar).toBeHidden()
+  await expect(openButton).toBeFocused()
+
+  // The same day next month, using only keys.
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('Enter')
+  await expect(calendar).toBeHidden()
+  await expect(date).toHaveValue(/^\d{4}-\d{2}-\d{2}$/)
+
+  // A click outside also closes it.
+  await openButton.click()
+  await expect(calendar).toBeVisible()
+  await page.mouse.click(5, 5)
+  await expect(calendar).toBeHidden()
+})
