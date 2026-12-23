@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { orderStatuses } from '@/api'
 import { Button } from '@/components/Button'
+import { DateField } from '@/components/DateField'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
 import { todayInIndia } from '@/lib/dates'
@@ -34,7 +35,7 @@ interface OrderFiltersFormProps {
 }
 
 export function OrderFiltersForm({ filters, onApply }: OrderFiltersFormProps) {
-  const { register, handleSubmit, setValue, reset, formState } = useForm<FormValues>({
+  const { control, register, handleSubmit, setValue, reset, formState } = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     // Follows the URL, so the browser's Back button also updates the fields.
     values: { date: filters.date ?? '', status: filters.status ?? '', phone: filters.phone ?? '' },
@@ -59,7 +60,11 @@ export function OrderFiltersForm({ filters, onApply }: OrderFiltersFormProps) {
           error={formState.errors.phone?.message}
           {...register('phone')}
         />
-        <TextField label="Date of the meals" type="date" {...register('date')} />
+        <Controller
+          name="date"
+          control={control}
+          render={({ field }) => <DateField label="Date of the meals" {...field} />}
+        />
         <SelectField label="Status" options={statusOptions} {...register('status')} />
       </div>
       <div className="flex flex-wrap gap-3">

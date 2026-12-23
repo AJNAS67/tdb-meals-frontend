@@ -1,9 +1,10 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
-import { useForm } from 'react-hook-form'
+import { Controller, useForm } from 'react-hook-form'
 import { getDiningHalls } from '@/api'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
+import { DateField } from '@/components/DateField'
 import { QuerySection } from '@/components/QuerySection'
 import { SelectField } from '@/components/SelectField'
 import { TextField } from '@/components/TextField'
@@ -26,7 +27,7 @@ export function OrderForm(props: OrderFormProps) {
     queryKey: ['dining-halls', centreId],
     queryFn: () => getDiningHalls(centreId),
   })
-  const { register, handleSubmit, formState } = useForm<OrderFormInput, unknown, OrderDetails>({
+  const { control, register, handleSubmit, formState } = useForm<OrderFormInput, unknown, OrderDetails>({
     resolver: zodResolver(orderFormSchema),
     defaultValues: { name: '', phone: '', diningHallId: '', mealDate: '' },
   })
@@ -64,12 +65,17 @@ export function OrderForm(props: OrderFormProps) {
           {...register('diningHallId')}
         />
       </QuerySection>
-      <TextField
-        label="Date of the meals"
-        type="date"
-        min={todayInIndia()}
-        error={errors.mealDate?.message}
-        {...register('mealDate')}
+      <Controller
+        name="mealDate"
+        control={control}
+        render={({ field }) => (
+          <DateField
+            label="Date of the meals"
+            min={todayInIndia()}
+            error={errors.mealDate?.message}
+            {...field}
+          />
+        )}
       />
       <p role="status" className="font-medium text-danger">
         {errorCount > 0 && (errorCount === 1 ? '1 field needs attention.' : `${errorCount} fields need attention.`)}
