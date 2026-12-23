@@ -73,6 +73,7 @@ e2e/            Playwright
 | `Alert` | P3 | `QuerySection`, P4 |
 | `Pagination` | P4 | Orders |
 | `PageHeading` (heading, tab title, focus target) | P5 | Every page |
+| `DateField` (typed date plus `CalendarDialog`) | After P5 | Order form, order filters |
 
 ## Design
 
@@ -194,6 +195,19 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 - Focus moves to the heading when the page changes, but not when only a filter changes.
 - The cart bar is shown below 1024 px. On wider screens the cart link in the header is enough.
 - Browser tests run on a separate build with random failures switched off, in the installed Google Chrome.
+
+### After P5: dropdown and calendar style (`feature/custom-select-date-picker`)
+
+- [x] Dropdown lists in the app's own style
+- [x] A calendar in the app's own style, for the order form and the order filters
+
+**Decisions**
+- The dropdown is still a real `select`, styled with `appearance: base-select`. Keyboard, screen reader and form behaviour come from the browser. A browser without this feature shows its own list.
+- The browser's calendar cannot be styled, so `CalendarDialog` replaces it. It is small enough to write and explain, so no date library was added.
+- The date can still be typed, which is quicker for staff. The calendar opens from its button, with Space in the field, or with a tap on a phone.
+- The calendar is a modal `dialog`, so focus stays inside and returns when it closes. It opens at its field on wide screens and in the middle on phones, where each day is still 44 px.
+
+**Tests:** month and leap year sums; days before the first allowed day are disabled; arrow and page keys; list and calendar fit 360 px and pass axe.
 
 ## PR workflow
 
