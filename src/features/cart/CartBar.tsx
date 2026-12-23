@@ -1,4 +1,4 @@
-import { Link } from 'react-router'
+import { ButtonLink } from '@/components/ButtonLink'
 import { useMeals } from '@/features/meals/queries'
 import { formatRupees } from '@/lib/money'
 import { countMeals, useCartStore, type CartLine } from './cartStore'
@@ -21,12 +21,7 @@ function FilledCartBar({ centreId, lines }: { centreId: string; lines: CartLine[
         {count === 1 ? '1 meal' : `${count} meals`}
         {meals.data && `, ${formatRupees(priceCart(lines, meals.data).total)}`}
       </p>
-      <Link
-        to="/cart"
-        className="flex min-h-11 items-center rounded-lg bg-primary px-4 font-semibold text-surface hover:bg-primary-dark"
-      >
-        View cart
-      </Link>
+      <ButtonLink to="/cart">View cart</ButtonLink>
     </div>
   )
 }

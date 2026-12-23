@@ -17,7 +17,7 @@ test('a pilgrim can order with the keyboard alone', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.getByText('2 in cart')).toBeVisible()
 
-  await tabTo(page, page.getByRole('link', { name: 'Cart (2)' }))
+  await tabTo(page, page.getByRole('link', { name: 'Cart 2' }))
   await page.keyboard.press('Enter')
   await expect(page.getByRole('heading', { name: 'Your cart' })).toBeFocused()
 
@@ -44,7 +44,15 @@ test('a pilgrim can order with the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Order placed' })).toBeFocused()
   await expect(page.getByText('Main Dining Hall, Pamba Pilgrim Centre')).toBeVisible()
   await expect(page.getByText('₹180')).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Cart (0)' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Cart 0' })).toBeVisible()
+  await expectAccessible(page)
+
+  // The order can be found again later, also after a refresh.
+  await tabTo(page, page.getByRole('link', { name: 'See my orders' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'My orders' })).toBeFocused()
+  await page.reload()
+  await expect(page.getByText('3 × Veg Lunch Thali')).toBeVisible()
   await expectAccessible(page)
 })
 
@@ -63,7 +71,7 @@ test('the meals, cart and form fit the screen and are accessible', async ({ page
   await page.getByRole('button', { name: 'Add Veg Lunch Thali' }).click()
   await expectAccessible(page)
 
-  await page.getByRole('link', { name: 'Cart (1)' }).click()
+  await page.getByRole('link', { name: 'Cart 1' }).click()
   await page.getByLabel('Dining hall', { exact: true }).waitFor()
   await page.getByRole('button', { name: 'Place order' }).click()
   await page.getByText('4 fields need attention.').waitFor()
@@ -88,7 +96,7 @@ test('very long names wrap instead of making the page scroll sideways', async ({
   expect(await lengthenNames()).toBeGreaterThan(0)
   await expectAccessible(page)
 
-  await page.getByRole('link', { name: 'Cart (1)' }).click()
+  await page.getByRole('link', { name: 'Cart 1' }).click()
   await page.getByLabel('Dining hall', { exact: true }).waitFor()
   expect(await lengthenNames()).toBeGreaterThan(0)
   await expectAccessible(page)
@@ -100,7 +108,10 @@ test('very long names wrap instead of making the page scroll sideways', async ({
 })
 
 test('staff can cancel an order with the keyboard alone', async ({ page }) => {
-  await page.goto('/orders')
+  await page.goto('/')
+  await tabTo(page, page.getByRole('link', { name: 'Staff' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Orders' })).toBeFocused()
   const cancel = page.getByRole('button', { name: /^Cancel order TDB/ }).first()
   await cancel.waitFor()
   await expectAccessible(page)
@@ -129,7 +140,7 @@ test('the dropdown list and the calendar fit the screen and work with the keyboa
 
   await page.goto('/?centre=pamba')
   await page.getByRole('button', { name: 'Add Dinner' }).click()
-  await page.getByRole('link', { name: 'Cart (1)' }).click()
+  await page.getByRole('link', { name: 'Cart 1' }).click()
   const date = page.getByLabel('Date of the meals', { exact: true })
   const calendar = page.getByRole('dialog', { name: 'Date of the meals' })
 

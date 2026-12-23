@@ -15,21 +15,26 @@ export function MealsPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeading>Choose your meals</PageHeading>
-      <QuerySection
-        label="Centre choice"
-        query={centres}
-        loadingText="Loading pilgrim centres…"
-        errorText="We could not load the pilgrim centres."
-      >
-        <SelectField
-          label="Pilgrim centre"
-          placeholder="Select a centre"
-          options={(centres.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-          value={centreId ?? ''}
-          onChange={(event) => setSearchParams({ centre: event.target.value })}
-        />
-      </QuerySection>
+      <div className="grid grid-cols-1 items-center gap-4 rounded-2xl bg-primary-soft p-4 sm:p-6 md:grid-cols-2 md:gap-8">
+        <div>
+          <PageHeading>Choose your meals</PageHeading>
+          <p className="mt-1 text-muted">Order ahead, then show your order number at the dining hall.</p>
+        </div>
+        <QuerySection
+          label="Centre choice"
+          query={centres}
+          loadingText="Loading pilgrim centres…"
+          errorText="We could not load the pilgrim centres."
+        >
+          <SelectField
+            label="Pilgrim centre"
+            placeholder="Select a centre"
+            options={(centres.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
+            value={centreId ?? ''}
+            onChange={(event) => setSearchParams({ centre: event.target.value })}
+          />
+        </QuerySection>
+      </div>
       {centres.data && !centreId && (
         <p className="text-muted">Select a centre to see its meals and prices.</p>
       )}

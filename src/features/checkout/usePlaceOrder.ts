@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { ApiError, createOrder, type CreateOrderRequest } from '@/api'
 import { useCartStore } from '@/features/cart/cartStore'
+import { useMyOrdersStore } from '@/features/myOrders/myOrdersStore'
 import { confirmationSchema } from './confirmationSchema'
 
 type OrderRequest = Omit<CreateOrderRequest, 'idempotencyKey'>
@@ -12,6 +13,7 @@ export function usePlaceOrder() {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const clearCart = useCartStore((cart) => cart.clear)
+  const addOrderKey = useMyOrdersStore((state) => state.addOrderKey)
   // A ref changes at once. The mutation's own state changes only on the next render,
   // which is too late to stop the second click of a double-click.
   const isSending = useRef(false)
@@ -19,12 +21,13 @@ export function usePlaceOrder() {
 
   const mutation = useMutation({
     mutationFn: createOrder,
-    onSuccess: async (order) => {
+    onSuccess: async (order, { idempotencyKey }) => {
       // Keep only what the confirmation shows, so the phone number stays out of the browser history.
       const state = confirmationSchema.parse(order)
       // flushSync shows the confirmation before the cart is emptied, so no empty cart flashes up.
       await navigate('/confirmation', { replace: true, state, flushSync: true })
       clearCart()
+      addOrderKey(idempotencyKey)
     },
     onError: (error) => {
       // The API refused the order, so the meals on screen may be out of date.

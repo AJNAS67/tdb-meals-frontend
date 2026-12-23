@@ -33,7 +33,17 @@ describe('placing an order', () => {
     expect(screen.getByText('Riverside Dining Hall, Pamba Pilgrim Centre')).toBeInTheDocument()
     expect(screen.getByText('1 January 2999')).toBeInTheDocument()
     expect(screen.getByText('₹160')).toBeInTheDocument()
-    expect(await screen.findByRole('link', { name: 'Cart (0)' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Cart 0' })).toBeInTheDocument()
+  })
+
+  test('the confirmation leads to my orders, which shows the new order', async () => {
+    const { user } = renderApp('/cart')
+    await fillForm(user)
+    await user.click(placeOrderButton())
+    await user.click(await screen.findByRole('link', { name: 'See my orders' }))
+
+    expect(await screen.findByRole('heading', { name: 'TDB-000001' })).toBeInTheDocument()
+    expect(screen.getByText('2 × Veg Lunch Thali')).toBeInTheDocument()
   })
 
   test('double-clicking Place order creates one order', async () => {
@@ -68,7 +78,7 @@ describe('placing an order', () => {
     expect(screen.getByLabelText('Phone number')).toHaveValue('98765 43210')
     expect(screen.getByLabelText('Dining hall')).toHaveDisplayValue('Riverside Dining Hall')
     expect(screen.getByLabelText('Date of the meals')).toHaveValue('2999-01-01')
-    expect(screen.getByRole('link', { name: 'Cart (3)' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cart 3' })).toBeInTheDocument()
 
     configureMockApi({ failureRate: 0 })
     await user.click(placeOrderButton())

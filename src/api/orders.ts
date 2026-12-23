@@ -2,6 +2,7 @@ import { todayInIndia } from '@/lib/dates'
 import { normalisePhone } from '@/lib/phone'
 import { ApiError } from './errors'
 import { simulateNetwork } from './network'
+import { loadPlacedOrders, savePlacedOrders } from './placedOrders'
 import { centres, diningHalls, meals } from './seed'
 import { calculateTotal, createSeedOrders, formatOrderId } from './seedOrders'
 import type { CreateOrderRequest, Order, OrderLine, OrdersPage, OrdersQuery } from './types'
@@ -11,13 +12,14 @@ export const MAX_QUANTITY = 20
 
 const PAGE_SIZE = 10
 
-let orders: Order[] = createSeedOrders(todayInIndia())
-let ordersByKey = new Map<string, Order>()
+let ordersByKey = loadPlacedOrders()
+let orders: Order[] = [...createSeedOrders(todayInIndia()), ...ordersByKey.values()]
 
 /** For tests: replaces the stored orders. */
 export function resetOrders(newOrders: Order[] = []): void {
   orders = newOrders
   ordersByKey = new Map()
+  savePlacedOrders(ordersByKey)
 }
 
 /** For tests: how many orders the mock has stored. */
@@ -37,8 +39,14 @@ export function createOrder(request: CreateOrderRequest): Promise<Order> {
     const order = buildOrder(request)
     orders.push(order)
     ordersByKey.set(request.idempotencyKey, order)
+    savePlacedOrders(ordersByKey)
     return order
   })
+}
+
+/** The orders placed with these idempotency keys, in the same order. Unknown keys are left out. */
+export function getOrdersByKeys(keys: string[]): Promise<Order[]> {
+  return simulateNetwork(() => keys.flatMap((key) => ordersByKey.get(key) ?? []))
 }
 
 /** One page of the matching orders, with the latest meal date first. */
@@ -74,6 +82,7 @@ export function cancelOrder(orderId: string): Promise<Order> {
     if (!order) throw new ApiError('NOT_FOUND', 'This order does not exist.')
     if (order.status === 'collected') throw invalid('This order was already collected.')
     order.status = 'cancelled'
+    savePlacedOrders(ordersByKey)
     return order
   })
 }

@@ -4,6 +4,7 @@ import { afterEach, beforeEach } from 'vitest'
 import { configureMockApi } from '@/api'
 import { resetOrders } from '@/api/orders'
 import { useCartStore } from '@/features/cart/cartStore'
+import { useMyOrdersStore } from '@/features/myOrders/myOrdersStore'
 
 // The default wait of 1 second is too short on a busy machine. Passing tests are not slowed down.
 configure({ asyncUtilTimeout: 5000 })
@@ -13,6 +14,7 @@ beforeEach(() => {
   configureMockApi({ minDelayMs: 0, maxDelayMs: 0, failureRate: 0 })
   resetOrders()
   useCartStore.setState(useCartStore.getInitialState(), true)
+  useMyOrdersStore.setState(useMyOrdersStore.getInitialState(), true)
 })
 
 afterEach(cleanup)

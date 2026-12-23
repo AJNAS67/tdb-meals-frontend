@@ -32,7 +32,7 @@ describe('cart', () => {
     await user.click(screen.getByRole('button', { name: 'Add Breakfast' }))
     expect(screen.getByText('2 in cart')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('link', { name: 'Cart (3)' }))
+    await user.click(screen.getByRole('link', { name: 'Cart 3' }))
 
     expect(await findTotal()).toHaveTextContent('₹160')
     expect(screen.getByText('₹120')).toBeInTheDocument()
@@ -65,7 +65,7 @@ describe('cart', () => {
     localStorage.setItem(CART_STORAGE_KEY, storage)
     window.dispatchEvent(new StorageEvent('storage', { key: CART_STORAGE_KEY }))
 
-    expect(await screen.findByRole('link', { name: 'Cart (2)' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Cart 2' })).toBeInTheDocument()
     expect(await findTotal()).toHaveTextContent('₹120')
   })
 
@@ -126,7 +126,7 @@ describe('adding a meal from another centre', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Keep my cart' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Cart (3)' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cart 3' })).toBeInTheDocument()
   })
 
   test('Start new cart keeps only the new meal', async () => {
@@ -135,7 +135,7 @@ describe('adding a meal from another centre', () => {
     await user.click(await screen.findByRole('button', { name: 'Add Lemon Rice' }))
     await user.click(screen.getByRole('button', { name: 'Start new cart' }))
 
-    expect(screen.getByRole('link', { name: 'Cart (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cart 1' })).toBeInTheDocument()
     expect(useCartStore.getState()).toMatchObject({
       centreId: 'nilakkal',
       lines: [{ mealId: 'nilakkal-lemon-rice', quantity: 1 }],

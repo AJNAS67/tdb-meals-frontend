@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type MouseEvent, type Ref } from 'react'
 import { CalendarDialog } from './CalendarDialog'
 import { Field, type FieldProps } from './Field'
+import { CalendarIcon } from './icons'
 
 interface DateFieldProps extends FieldProps {
   name: string
@@ -70,14 +71,5 @@ export function DateField({ label, hint, error, value, min, onChange, ...inputPr
         </div>
       )}
     </Field>
-  )
-}
-
-function CalendarIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 fill-none stroke-current stroke-2">
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 2v5M16 2v5" strokeLinecap="round" />
-    </svg>
   )
 }

@@ -49,7 +49,7 @@ src/
   app/          router, providers, AppLayout
   api/          mock API: types, config, network, seed, db, functions, errors
   components/   reusable UI with no business logic
-  features/     meals/  cart/  checkout/  orders/
+  features/     meals/  cart/  checkout/  orders/  myOrders/
   lib/          money, dates, phone
   test/         setup, renderApp helper
 e2e/            Playwright
@@ -59,7 +59,7 @@ e2e/            Playwright
 - Screens import only `src/api/index.ts`, so a real backend can replace the mock without screen changes.
 - State has one home each: server data in Query, cart in Zustand, form in React Hook Form, filters and centre in the URL.
 
-**Routes:** `/?centre=` meals, `/cart` cart and form, `/confirmation`, `/orders?date=&status=&phone=&page=`.
+**Routes:** `/?centre=` meals, `/cart` cart and form, `/confirmation`, `/my-orders`, `/orders?date=&status=&phone=&page=`.
 
 **Reusable components** (built in the first phase that needs them):
 
@@ -74,6 +74,7 @@ e2e/            Playwright
 | `Pagination` | P4 | Orders |
 | `PageHeading` (heading, tab title, focus target) | P5 | Every page |
 | `DateField` (typed date plus `CalendarDialog`) | After P5 | Order form, order filters |
+| `ButtonLink`, `icons` | UI refresh | Header, cart, confirmation, my orders |
 
 ## Design
 
@@ -84,6 +85,8 @@ Mobile first at 360 px, one column; from 1024 px, cart and form sit side by side
 | Text on background | `#1C1917` on `#FFFBF5` | 16.96 |
 | Muted text | `#57534E` on `#FFFBF5` | 7.40 |
 | Primary button | white on `#8A3310` | 8.20 |
+| Primary on soft panel | `#8A3310` on `#FCEFE4` | 7.26 |
+| Muted text on soft panel | `#57534E` on `#FCEFE4` | 6.76 |
 | Input border | `#857B72` on white | 4.14 (needs 3) |
 | Error | `#B42318` on `#FEF3F2` | 6.05 |
 | Success | `#166534` on `#F0FDF4` | 6.81 |
@@ -176,7 +179,7 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 - A cancellation shows only after the API confirms it. Dialog buttons read "Cancel order" and "Keep order". The dialog cannot be closed while the request runs, so a failure is always seen.
 - Cards on phones and aligned rows on desktop, from one set of markup.
 - The list is sorted by meal date, latest first, and is loaded again each time the page opens.
-- Data is in memory, so a refresh undoes new orders and cancellations. Staff login is out of scope. The README states both.
+- Data is in memory, so a refresh undoes new orders and cancellations (changed in the UI refresh below). Staff login is out of scope. The README states both.
 
 **Tests:** status filter returns to page 1; filters and page restored from the URL; cancel updates the row; failed cancel keeps the dialog open; phone search.
 
@@ -209,6 +212,23 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 
 **Tests:** month and leap year sums; days before the first allowed day are disabled; arrow and page keys; list and calendar fit 360 px and pass axe.
 
+### UI refresh and my orders (`feature/ui-refresh-my-orders`)
+
+- [x] Header with a cart icon and count, and no underline; a soft panel around the centre choice; compact meal cards that show what is in the cart
+- [x] `/my-orders`: the orders placed on this device, with their current status
+- [x] A User / Staff switch in the header; My orders and Cart show only on the user side
+
+**Decisions**
+- The brief does not ask for my orders. It was added because the order number is needed at the dining hall and could not be found again after leaving the confirmation page.
+- There is no login, so the device remembers the idempotency keys of its orders and `getOrdersByKeys` returns those orders. The keys are random; order numbers are easy to guess and would let anyone read another pilgrim's order.
+- Only the keys are saved, so the status is always the one from the API. The page leaves out the name and phone number, because phones may be shared.
+- The mock now keeps placed orders in session storage. Otherwise my orders would be empty after a refresh. They go when the tab closes, because they hold names and phone numbers.
+- Pilgrims cannot cancel here. That stays with staff.
+- The address decides the side: `/orders` is staff and every other page is user. It is not saved anywhere else, so a refresh or a shared link is always right. It replaces the staff link in the footer.
+- The switch is not a login. Staff login is out of scope, so anyone can still open the staff side.
+
+**Tests:** newest first; other devices' orders are left out; a staff cancellation shows; failure then retry; orders survive a refresh; staff see no cart or My orders; keyboard and axe checks.
+
 ## PR workflow
 
 Claude writes the code, commits and PR text, and reviews the full diff. The repo owner reads the diff, pushes, opens the PR, posts at least one line comment, and merges on github.com. Claude then fixes the point or drafts the reply. Comments must come from the real review. Real AI corrections go in the log below.
@@ -236,3 +256,4 @@ Add a row only when something really happened. This is used in the walkthrough.
 | P3 | A test checked the "Placing order…" state during a 50 ms delay | It passed or failed depending on how busy the machine was | The order now stays pending for the whole test |
 | P4 | The Clear button only removed filters from the URL | Text that was typed but not searched for stayed in the form | Clear now also empties the form, with a test |
 | P5 | Meal cards in a grid without a fixed column rule | A very long meal name made the page 344 px too wide on a phone | The grids now have `grid-cols-1`, and long words wrap everywhere, with a browser test |
+| UI refresh | Gave the cart link the hidden label "Cart (3)" while the screen shows "Cart 3" | Voice control users say what they see, and axe reported the mismatch | The visible text is now the link's name |
