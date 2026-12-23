@@ -20,7 +20,7 @@ export function QuantityStepper({ itemName, value, min, max, onChange }: Quantit
     <div className="flex items-center gap-1">
       <Button
         variant="secondary"
-        className="w-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+        className="w-11"
         aria-label={`Decrease ${itemName}`}
         aria-disabled={value <= min}
         onClick={() => step(-1)}
@@ -33,7 +33,7 @@ export function QuantityStepper({ itemName, value, min, max, onChange }: Quantit
       </span>
       <Button
         variant="secondary"
-        className="w-11 aria-disabled:cursor-not-allowed aria-disabled:opacity-60"
+        className="w-11"
         aria-label={`Increase ${itemName}`}
         aria-disabled={value >= max}
         onClick={() => step(1)}

@@ -14,7 +14,7 @@ export function Button({ variant = 'primary', type = 'button', className = '', .
   return (
     <button
       type={type}
-      className={`min-h-11 cursor-pointer rounded-lg px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60 ${variants[variant]} ${className}`}
+      className={`min-h-11 cursor-pointer rounded-lg px-4 py-2 font-semibold disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 ${variants[variant]} ${className}`}
       {...props}
     />
   )
