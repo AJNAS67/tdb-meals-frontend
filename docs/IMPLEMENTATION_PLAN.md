@@ -116,10 +116,10 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 
 ### P1: meals list (`feature/p1-meals-list`)
 
-- [ ] Mock network: 200–1000 ms delay, failure rate 10%, set by `VITE_MOCK_FAILURE_RATE`; `configureMockApi()` for tests and, in dev only, on `window` for live demos
-- [ ] Seed 2 centres, 8–10 meals each including inactive ones, 2 halls each; `getCentres`, `getMeals`
-- [ ] App layout, centre picker (in the URL), search, meal cards
-- [ ] Loading, no match, and error with Try again
+- [x] Mock network: 200–1000 ms delay, failure rate 10%, set by `VITE_MOCK_FAILURE_RATE`; `configureMockApi()` for tests and, in dev only, on `window` for live demos
+- [x] Seed 2 centres, 8–10 meals each including inactive ones, 2 halls each; `getCentres`, `getMeals`
+- [x] App layout, centre picker (in the URL), search, meal cards
+- [x] Loading, no match, and error with Try again
 
 **Decisions:** search ignores case and outer spaces. Inactive meals are hidden, and `createOrder` will also reject them. Automatic query retries are off, so a failure shows at once with a Try again button.
 
@@ -203,3 +203,5 @@ Add a row only when something really happened. This is used in the walkthrough.
 
 | Phase | What the AI produced | What was wrong | What we changed |
 |---|---|---|---|
+| Setup | Pinned Vitest 4 | npm 10 crashed while installing it | Moved to Vitest 5, which installs with npm 10 |
+| P1 | Named both the centre section and its dropdown "Pilgrim centre" | Screen readers would hear the name twice, and tests found two matches | Renamed the section "Centre choice" |
