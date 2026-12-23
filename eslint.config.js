@@ -26,9 +26,10 @@ export default defineConfig([
       'no-restricted-imports': ['error', { patterns: ['@/app/*', '@/features/*'] }],
     },
   },
-  // Screens use the API only through its index file.
+  // Screens use the API only through its index file. Tests may also look at the mock's stored orders.
   {
     files: ['src/{app,features}/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.{ts,tsx}'],
     rules: {
       'no-restricted-imports': ['error', { patterns: ['@/api/*'] }],
     },
