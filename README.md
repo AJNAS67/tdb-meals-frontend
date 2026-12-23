@@ -1,6 +1,6 @@
 # TDB Meal Coupons
 
-A web app for pre-ordering vegetarian meal coupons at a temple board's pilgrim centres. Pilgrims pick a centre, add meals to a cart and place an order for a date. Dining hall staff look up orders and cancel them.
+A web app for pre-ordering vegetarian meal coupons at a temple board's pilgrim centres. Pilgrims pick a centre, add meals to a cart and place an order for a date. They can find their orders again under My orders. Dining hall staff look up orders and cancel them.
 
 Built with React, TypeScript (strict) and Vite. There is no backend: a mock API inside the app imitates a slow, sometimes failing network.
 
@@ -42,7 +42,7 @@ VITE_MOCK_FAILURE_RATE=0
 
 To change it without restarting, run `configureMockApi({ failureRate: 1 })` in the browser console (dev server only).
 
-Data is kept in memory, so refreshing the page undoes new orders and cancellations. The cart is saved in the browser and survives a refresh.
+New orders survive a refresh and are lost when the tab closes. Cancelling one of the 50 demo orders is undone by a refresh. The cart is saved in the browser and stays.
 
 ## Structure
 
@@ -51,7 +51,7 @@ src/
   app/          routes, providers, page layout
   api/          mock API and its types
   components/   reusable UI
-  features/     meals, cart, checkout, orders
+  features/     meals, cart, checkout, orders, myOrders
   lib/          money, date and phone helpers
   test/         test setup
 e2e/            browser tests
@@ -64,6 +64,7 @@ Screens use only `src/api/index.ts`, so a real backend can replace the mock with
 - **No duplicate orders:** each order request carries a unique key, and the API returns the existing order if it sees the key again.
 - **One centre per cart:** dining halls belong to a centre. The app asks before replacing a cart from another centre.
 - **Dates use Indian time:** "not in the past" is checked against today's date in India.
+- **My orders without a login:** the device remembers a random key for each order it placed, and the API returns only the orders with those keys.
 - **Filters live in the URL:** the orders page keeps its filters and page number after a refresh.
 - **Accessible by test:** browser tests place an order with the keyboard alone and check contrast, labels and sideways scrolling at 360 px and on desktop.
 - **Out of scope:** payment and staff login.
