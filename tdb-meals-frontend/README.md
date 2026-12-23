@@ -1,0 +1,68 @@
+# TDB Meal Coupons
+
+A web app for pre-ordering vegetarian meal coupons at a temple board's pilgrim centres. Pilgrims pick a centre, add meals to a cart and place an order for a date. Dining hall staff look up orders and cancel them.
+
+Built with React, TypeScript (strict) and Vite. There is no backend: a mock API inside the app imitates a slow, sometimes failing network.
+
+## Status
+
+| Problem | What it adds | Status | PR |
+|---|---|---|---|
+| Setup | Vite project, tests, CI | Not started | On `main` |
+| P1 | Meals list | Not started | |
+| P2 | Cart and order form | Not started | |
+| P3 | Order confirmation | Not started | |
+| P4 | Orders list | Not started | |
+| P5 | Mobile and accessibility | Not started | |
+
+## Run it
+
+These commands work once the setup phase is done. Needs Node 22.13 or later in the 22.x line.
+
+```bash
+npm install
+npm run dev
+```
+
+| Command | Does |
+|---|---|
+| `npm run build` | Type-checks and builds for production |
+| `npm test` | Unit and component tests |
+| `npm run test:e2e` | Browser tests: 360 px layout, keyboard, accessibility (from P5) |
+| `npm run lint` | Lint checks |
+
+## Mock API
+
+Each call takes 200–1000 ms and fails 10% of the time. To change the failure rate, create `.env.local` and restart the dev server:
+
+```bash
+# 0 = never fail, 1 = always fail
+VITE_MOCK_FAILURE_RATE=0
+```
+
+Data is kept in memory, so refreshing the page undoes new orders and cancellations. The cart is saved in the browser and survives a refresh.
+
+## Structure
+
+```text
+src/
+  app/          routes, providers, page layout
+  api/          mock API and its types
+  components/   reusable UI
+  features/     meals, cart, checkout, orders
+  lib/          money, date and phone helpers
+  test/         test setup
+e2e/            browser tests
+```
+
+Screens use only `src/api/index.ts`, so a real backend can replace the mock without changing them.
+
+## Key decisions
+
+- **No duplicate orders:** each order request carries a unique key, and the API returns the existing order if it sees the key again.
+- **One centre per cart:** dining halls belong to a centre. The app asks before replacing a cart from another centre.
+- **Dates use Indian time:** "not in the past" is checked against today's date in India.
+- **Filters live in the URL:** the orders page keeps its filters and page number after a refresh.
+- **Out of scope:** payment and staff login.
+
+The reasons, assumptions and phases are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
