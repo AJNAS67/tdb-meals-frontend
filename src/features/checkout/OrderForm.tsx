@@ -5,8 +5,10 @@ import { getDiningHalls } from '@/api'
 import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { DateField } from '@/components/DateField'
+import { SpinnerIcon } from '@/components/icons'
 import { QuerySection } from '@/components/QuerySection'
 import { SelectField } from '@/components/SelectField'
+import { SkeletonBar, SkeletonField } from '@/components/Skeleton'
 import { TextField } from '@/components/TextField'
 import { todayInIndia } from '@/lib/dates'
 import { orderFormSchema, type OrderDetails, type OrderFormInput } from './orderFormSchema'
@@ -55,6 +57,7 @@ export function OrderForm(props: OrderFormProps) {
         label="Dining hall choice"
         query={halls}
         loadingText="Loading dining halls…"
+        skeleton={<SkeletonField />}
         errorText="We could not load the dining halls."
       >
         <SelectField
@@ -92,8 +95,22 @@ export function OrderForm(props: OrderFormProps) {
         disabled={Boolean(blockedReason)}
         aria-disabled={isPending}
       >
+        {isPending && <SpinnerIcon />}
         {isPending ? 'Placing order…' : 'Place order'}
       </Button>
     </form>
+  )
+}
+
+export function OrderFormSkeleton() {
+  return (
+    <div className="card space-y-4 sm:p-6">
+      <SkeletonBar className="h-7 w-36" />
+      <SkeletonField />
+      <SkeletonField hasHint />
+      <SkeletonField />
+      <SkeletonField />
+      <SkeletonBar className="h-11" />
+    </div>
   )
 }

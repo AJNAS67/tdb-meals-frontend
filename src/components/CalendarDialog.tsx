@@ -69,7 +69,7 @@ export function CalendarDialog({ label, value, min = FIRST_DATE, onSelect, onClo
       onCancel={onClose}
       // A click outside closes it. Browsers without closedby still have the Close button.
       closedby="any"
-      className="calendar-dialog m-auto w-[calc(100%-2rem)] max-w-88 rounded-xl border border-line bg-surface p-2 text-ink shadow-xl backdrop:bg-ink/50"
+      className="calendar-dialog m-auto w-[calc(100%-2rem)] max-w-88 rounded-2xl border border-line/60 bg-surface p-2 text-ink shadow-raised backdrop:bg-ink/50"
     >
       <div className="flex items-center justify-between">
         <Button
@@ -120,7 +120,7 @@ export function CalendarDialog({ label, value, min = FIRST_DATE, onSelect, onClo
                       tabIndex={day === activeDay ? 0 : -1}
                       onKeyDown={handleKeyDown}
                       onClick={() => onSelect(day)}
-                      className={`h-11 w-full cursor-pointer rounded-lg disabled:cursor-not-allowed disabled:opacity-40 ${describeLook(day === value, day === today)}`}
+                      className={`h-11 w-full cursor-pointer rounded-lg transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${describeLook(day === value, day === today)}`}
                     >
                       {Number(day.slice(8))}
                     </button>

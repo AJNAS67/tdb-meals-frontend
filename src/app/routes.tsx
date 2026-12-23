@@ -1,12 +1,14 @@
 import type { RouteObject } from 'react-router'
-import { CartPage } from '@/features/cart/CartPage'
 import { ConfirmationPage } from '@/features/checkout/ConfirmationPage'
 import { MealsPage } from '@/features/meals/MealsPage'
-import { MyOrdersPage } from '@/features/myOrders/MyOrdersPage'
-import { OrdersPage } from '@/features/orders/OrdersPage'
 import { AppLayout } from './AppLayout'
 import { ErrorPage } from './ErrorPage'
+import { PageSkeleton } from './PageSkeleton'
 
+/**
+ * Pages with "lazy" are downloaded when they are first opened, so the meals show sooner.
+ * The confirmation is not one of them: after an order is placed, a failed download must not hide it.
+ */
 export const routes: RouteObject[] = [
   {
     path: '/',
@@ -14,10 +16,22 @@ export const routes: RouteObject[] = [
     errorElement: <ErrorPage />,
     children: [
       { index: true, element: <MealsPage /> },
-      { path: 'cart', element: <CartPage /> },
+      {
+        path: 'cart',
+        HydrateFallback: PageSkeleton,
+        lazy: async () => ({ Component: (await import('@/features/cart/CartPage')).CartPage }),
+      },
       { path: 'confirmation', element: <ConfirmationPage /> },
-      { path: 'my-orders', element: <MyOrdersPage /> },
-      { path: 'orders', element: <OrdersPage /> },
+      {
+        path: 'my-orders',
+        HydrateFallback: PageSkeleton,
+        lazy: async () => ({ Component: (await import('@/features/myOrders/MyOrdersPage')).MyOrdersPage }),
+      },
+      {
+        path: 'orders',
+        HydrateFallback: PageSkeleton,
+        lazy: async () => ({ Component: (await import('@/features/orders/OrdersPage')).OrdersPage }),
+      },
     ],
   },
 ]

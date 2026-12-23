@@ -28,7 +28,7 @@ npm run dev
 |---|---|
 | `npm run build` | Type-checks and builds for production |
 | `npm test` | Unit and component tests |
-| `npm run test:e2e` | Browser tests: 360 px layout, keyboard, accessibility. Needs Google Chrome installed |
+| `npm run test:e2e` | Browser tests: 360 px layout, keyboard, accessibility, animations. Needs Google Chrome installed |
 | `npm run lint` | Lint checks |
 
 ## Mock API
@@ -69,6 +69,7 @@ Screens use only `src/api/index.ts`, so a real backend can replace the mock with
 - **User and staff sides:** a switch in the header changes sides, and each side shows only its own links. It is not a login.
 - **Filters live in the URL:** the orders page keeps its filters and page number after a refresh.
 - **Accessible by test:** browser tests place an order with the keyboard alone and check contrast, labels and sideways scrolling at 360 px and on desktop.
+- **Motion with a purpose:** content appears from the top down and skeletons hold its place, so nothing jumps. All of it respects the device's reduced motion setting.
 - **Out of scope:** payment and staff login.
 
 The reasons, assumptions and phases are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).

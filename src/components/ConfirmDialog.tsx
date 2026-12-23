@@ -1,6 +1,7 @@
 import { useId, useLayoutEffect, useRef, type ReactNode, type SyntheticEvent } from 'react'
 import { Alert } from './Alert'
 import { Button } from './Button'
+import { SpinnerIcon } from './icons'
 
 interface ConfirmDialogProps {
   title: string
@@ -46,7 +47,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       onCancel={handleEscape}
       // Chrome closes a dialog on a second Escape even if the first was refused. This prevents that.
       closedby={isPending ? 'none' : 'closerequest'}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-surface p-5 text-ink backdrop:bg-ink/50"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl bg-surface p-5 shadow-raised sm:p-6 text-ink backdrop:bg-ink/50"
     >
       <h2 id={titleId} className="text-xl font-bold">
         {title}
@@ -61,6 +62,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           {cancelLabel}
         </Button>
         <Button aria-disabled={isPending} onClick={() => !isPending && onConfirm()}>
+          {isPending && <SpinnerIcon />}
           {confirmLabel}
         </Button>
       </div>

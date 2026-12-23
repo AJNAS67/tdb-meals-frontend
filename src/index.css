@@ -17,22 +17,133 @@
   --color-success: #166534;
   --color-success-soft: #f0fdf4;
   --color-focus: #1d4ed8;
+
+  --shadow-card: 0 1px 2px rgb(28 25 23 / 0.05), 0 4px 16px rgb(28 25 23 / 0.05);
+  --shadow-raised: 0 2px 4px rgb(28 25 23 / 0.06), 0 10px 28px rgb(28 25 23 / 0.1);
+
+  /*
+   * Small one-off movements. Use them with motion-safe:, so they respect the reduced motion setting.
+   * Content that appears in order, from the top down, uses the Reveal component instead.
+   */
+  --animate-rise: rise 0.3s ease-out backwards;
+  --animate-pop: pop 0.25s ease-out;
+  --animate-draw: draw 0.5s ease-out 0.35s backwards;
+  --animate-progress: progress 4s ease-out 0.15s both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.7);
+    }
+    60% {
+      transform: scale(1.12);
+    }
+  }
+
+  /* For a path with pathLength 1 and a dash of 1. */
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+
+  @keyframes progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(0.95);
+    }
+  }
+
+  @keyframes shimmer {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(100%);
+    }
+  }
 }
 
 /* The white box around a meal, an order or a form. */
 @utility card {
-  @apply rounded-2xl border border-line/40 bg-surface p-4 shadow-sm;
+  @apply rounded-2xl border border-line/30 bg-surface p-4 shadow-card;
+}
+
+/* A card in a list lifts its shadow under the mouse. */
+@utility card-hover {
+  @apply transition-[box-shadow,border-color] duration-200 hover:border-line/60 hover:shadow-raised;
+}
+
+/* Says that a page or a list has nothing in it. */
+@utility empty-box {
+  @apply flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line/60 bg-surface px-4 py-10 text-center;
+}
+
+/* One band of light moves over a whole skeleton. A single moving layer is cheap, also on old phones. */
+@utility shimmer {
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.7), transparent);
+    transform: translateX(-100%);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &::after {
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+  }
 }
 
 @layer base {
   /* Keeps a focused element from ending up under the sticky cart bar. */
   html {
     scroll-padding-bottom: 6rem;
+
+    /* From this width the header is sticky too. */
+    @variant md {
+      scroll-padding-top: 6rem;
+    }
   }
 
   body {
     /* Very long words, such as names, wrap instead of widening the page. */
-    @apply min-h-dvh bg-canvas wrap-break-word text-ink antialiased;
+    @apply bg-canvas wrap-break-word text-ink antialiased;
+  }
+
+  /* The page is always as tall as the screen, so the footer stays at the bottom while data loads. */
+  #root {
+    @apply flex min-h-dvh flex-col;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+      animation: dialog-in 0.2s ease-out;
+    }
+
+    dialog[open]::backdrop {
+      animation: backdrop-in 0.2s ease-out;
+    }
+  }
+
+  /* A printed list also shows the rows that nobody has scrolled to yet. */
+  @media print {
+    main * {
+      opacity: 1 !important;
+      transform: none !important;
+    }
   }
 
   /* The gap keeps the blue ring readable next to the dark primary button. */
@@ -148,4 +259,17 @@
 @position-try --screen-centre {
   inset: 0;
   margin: auto;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem) scale(0.98);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
 }

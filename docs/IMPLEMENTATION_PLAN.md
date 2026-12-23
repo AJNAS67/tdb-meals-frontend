@@ -39,6 +39,7 @@ Versions are pinned. ESLint stays on 9 because `eslint-plugin-jsx-a11y` does not
 | Server data | TanStack Query 5 | Loading, error, retry and caching |
 | Cart | Zustand 5 with `persist` | Small, survives refresh |
 | Forms | React Hook Form 7 + Zod 4 | Field errors, one schema |
+| Animation | Motion 15 (`LazyMotion`, `m`) | Content that appears in order, and exits |
 | Unit tests | Vitest 5, React Testing Library, jsdom 29 | Preferred by the brief |
 | Browser tests | Playwright + axe | jsdom cannot measure layout or contrast |
 
@@ -75,6 +76,8 @@ e2e/            Playwright
 | `PageHeading` (heading, tab title, focus target) | P5 | Every page |
 | `DateField` (typed date plus `CalendarDialog`) | After P5 | Order form, order filters |
 | `ButtonLink`, `icons` | UI refresh | Header, cart, confirmation, my orders |
+| `Reveal`, `RevealItem` (fade in and slide up, in order) | Motion | Every page and list |
+| `Skeleton` shapes, `EmptyState` | Motion | Every `QuerySection`; cart, my orders |
 
 ## Design
 
@@ -239,6 +242,25 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 - The risk is that a pilgrim does not notice the centre. It stays visible above the meals, and the confirmation names it.
 
 **Tests:** no centre and an unknown centre both show the first; the cart's centre comes before the first; the URL comes before the cart.
+
+### Motion and loading (`feature/motion-and-loading`)
+
+- [x] Pages and lists appear from the top down; rows further down appear when they are scrolled to
+- [x] Skeletons in place of loading text, and boxes for empty pages and empty results
+- [x] Softer shadows, rounder controls, a sticky header from 768 px, hover and press effects
+- [x] Cart, my orders and orders pages are downloaded when they are first opened
+
+**Decisions**
+- Two tools, each for one job. `Reveal` (Motion) shows content in order. CSS does the small effects: hover, press, dialogs and the cart count. CSS costs nothing to download.
+- Elements take turns 0.06 s apart, at most 8 turns, so the last one starts within half a second. A row reached by scrolling does not wait.
+- Pages animate in but not out. An exit would delay every page change, and focus could land on the heading of the page that is leaving.
+- Only a meal removed from the cart animates out, so it is clear which one went.
+- A skeleton has the size of the real content, so nothing jumps. Screen readers still hear the loading text.
+- With reduced motion set on the device, everything is shown at once and nothing slides.
+- Motion adds about 30 kB (gzip) and the lazy pages save about 12 kB, so the first load is 180 kB instead of 162 kB. Motion itself is not lazy: if its download failed, the content would stay invisible.
+- The confirmation page is not lazy, because a failed download after placing an order would hide the order number.
+
+**Tests:** meals appear from the top down; orders appear on scroll; layout shift below 0.1 on the meals, cart and orders pages; a removed meal leaves the cart; reduced motion shows everything at once. The other browser tests run with reduced motion, so their contrast checks see every row.
 
 ## PR workflow
 

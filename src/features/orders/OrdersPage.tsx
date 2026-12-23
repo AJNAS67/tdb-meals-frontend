@@ -5,8 +5,9 @@ import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { PageHeading } from '@/components/PageHeading'
 import { Pagination } from '@/components/Pagination'
 import { QuerySection } from '@/components/QuerySection'
+import { Reveal } from '@/components/Reveal'
 import { OrderFiltersForm } from './OrderFiltersForm'
-import { OrderList } from './OrderList'
+import { OrderList, OrderListSkeleton } from './OrderList'
 import { useCancelOrder, useOrders } from './queries'
 import { useOrderFilters } from './useOrderFilters'
 
@@ -35,8 +36,12 @@ export function OrdersPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeading ref={headingRef}>Orders</PageHeading>
-      <OrderFiltersForm filters={filters} onApply={applyFilters} />
+      <Reveal>
+        <PageHeading ref={headingRef}>Orders</PageHeading>
+      </Reveal>
+      <Reveal order={1}>
+        <OrderFiltersForm filters={filters} onApply={applyFilters} />
+      </Reveal>
       <p role="status" className="sr-only">
         {cancellation.data && `Order ${cancellation.data.id} is cancelled.`}
       </p>
@@ -44,8 +49,10 @@ export function OrdersPage() {
         label="Order list"
         query={orders}
         loadingText="Loading orders…"
+        skeleton={<OrderListSkeleton />}
         errorText="We could not load the orders."
         resultText={orders.isPlaceholderData ? 'Loading orders…' : describeOrders(orders.data)}
+        isEmpty={orders.data?.total === 0}
       >
         {orders.data && (
           <div className="space-y-4">
