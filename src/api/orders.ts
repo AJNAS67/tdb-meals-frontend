@@ -78,13 +78,33 @@ export function getOrders({ date, status, phone = '', page }: OrdersQuery): Prom
 /** Cancels a confirmed order. Cancelling it again changes nothing, so a retry is safe. */
 export function cancelOrder(orderId: string): Promise<Order> {
   return simulateNetwork(() => {
-    const order = orders.find(({ id }) => id === orderId)
-    if (!order) throw new ApiError('NOT_FOUND', 'This order does not exist.')
+    const order = findOrder(orderId)
     if (order.status === 'collected') throw invalid('This order was already collected.')
     order.status = 'cancelled'
     savePlacedOrders(ordersByKey)
     return order
   })
+}
+
+/**
+ * Records that the pilgrim has received the meals. Doing it again changes nothing, so a retry is safe.
+ * A past order is accepted, because staff may record it late. A future one is not.
+ */
+export function collectOrder(orderId: string): Promise<Order> {
+  return simulateNetwork(() => {
+    const order = findOrder(orderId)
+    if (order.status === 'cancelled') throw invalid('This order was cancelled.')
+    if (order.mealDate > todayInIndia()) throw invalid('This order is for a later date.')
+    order.status = 'collected'
+    savePlacedOrders(ordersByKey)
+    return order
+  })
+}
+
+function findOrder(orderId: string): Order {
+  const order = orders.find(({ id }) => id === orderId)
+  if (!order) throw new ApiError('NOT_FOUND', 'This order does not exist.')
+  return order
 }
 
 /** Checks everything again and sets the prices, because a server must not trust the browser. */

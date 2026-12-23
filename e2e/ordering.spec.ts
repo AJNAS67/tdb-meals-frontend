@@ -127,6 +127,26 @@ test('staff can cancel an order with the keyboard alone', async ({ page }) => {
   await expect(page.getByRole('listitem').filter({ hasText: orderId })).toContainText('Cancelled')
 })
 
+test('staff can mark an order of today as collected with the keyboard alone', async ({ page }) => {
+  await page.goto('/orders')
+  await tabTo(page, page.getByRole('button', { name: 'Today', exact: true }))
+  await page.keyboard.press('Enter')
+  const collect = page.getByRole('button', { name: /^Mark collected, order TDB/ }).first()
+  await collect.waitFor()
+  await expectAccessible(page)
+  const orderId = (await collect.getAttribute('aria-label'))?.replace('Mark collected, order ', '') ?? ''
+
+  await tabTo(page, collect)
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('button', { name: 'Not yet' })).toBeFocused()
+  await expectAccessible(page)
+  await tabTo(page, page.getByRole('button', { name: 'Mark collected', exact: true }))
+  await page.keyboard.press('Enter')
+
+  await expect(page.getByRole('heading', { name: 'Orders' })).toBeFocused()
+  await expect(page.getByRole('listitem').filter({ hasText: orderId })).toContainText('Collected')
+})
+
 test('the dropdown list and the calendar fit the screen and work with the keyboard', async ({ page }) => {
   await page.goto('/')
   const centre = page.getByLabel('Pilgrim centre', { exact: true })

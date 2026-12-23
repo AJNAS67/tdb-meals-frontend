@@ -1,6 +1,6 @@
 # TDB Meal Coupons: implementation plan
 
-A vegetarian meal coupon pre-order app for a temple board. Pilgrims choose a centre, add meals to a cart and place an order. Dining hall staff look up and cancel orders. There is no real backend; a mock API runs inside the app.
+A vegetarian meal coupon pre-order app for a temple board. Pilgrims choose a centre, add meals to a cart and place an order. Dining hall staff look up orders, mark them as collected and cancel them. There is no real backend; a mock API runs inside the app.
 
 The work is one setup phase and five problems (P1 to P5). Each problem is one branch, one PR, one review and one merge, in order.
 
@@ -261,6 +261,20 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 - The confirmation page is not lazy, because a failed download after placing an order would hide the order number.
 
 **Tests:** meals appear from the top down; orders appear on scroll; layout shift below 0.1 on the meals, cart and orders pages; a removed meal leaves the cart; reduced motion shows everything at once. The other browser tests run with reduced motion, so their contrast checks see every row.
+
+### Collecting orders (`feature/collect-orders`)
+
+- [x] `collectOrder` in the API, and Mark collected on the orders page
+
+**Decisions**
+- The Collected status and its filter existed since P4, but nothing could set it. An order stayed Confirmed after the meals were handed out, so its number could be used twice and it could still be cancelled.
+- Only a confirmed order can be collected. A collected order is final: it cannot be collected again or cancelled.
+- The button shows only when the meal date is today or earlier, and the API checks the date again. Past dates are allowed, because staff may record a collection late.
+- It asks first, in the same dialog as Cancel order, because there is no undo and the two buttons are next to each other.
+- An order is collected as a whole. Handing out part of an order is out of scope.
+- Collecting and cancelling share one mutation, `useChangeOrder`, because both replace one order in the list.
+
+**Tests:** collect updates the row and removes its buttons; a later date has no button and the API refuses it; a cancelled order is refused; a collected order cannot be cancelled; failure then retry; keyboard and axe checks.
 
 ## PR workflow
 

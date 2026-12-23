@@ -1,6 +1,7 @@
-import { beforeEach, describe, expect, test } from 'vitest'
-import { cancelOrder, createOrder, getOrders, resetOrders } from './orders'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { cancelOrder, collectOrder, createOrder, getOrders, resetOrders } from './orders'
 import { createSeedOrders } from './seedOrders'
+import type { OrderStatus } from './types'
 
 const today = '2026-12-23'
 const seed = () => createSeedOrders(today)
@@ -68,6 +69,49 @@ describe('cancelOrder', () => {
   test('refuses a collected order and an unknown one', async () => {
     await expect(cancelOrder(idWithStatus('collected'))).rejects.toMatchObject({ code: 'INVALID' })
     await expect(cancelOrder('TDB-999999')).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+})
+
+describe('collectOrder', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'], now: new Date(`${today}T12:00:00+05:30`) })
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  /** Stores one order with this status and meal date, and returns its id. */
+  function storeOrder(status: OrderStatus, mealDate: string): string {
+    const [order] = seed()
+    if (!order) throw new Error('Expected a seeded order')
+    resetOrders([{ ...order, status, mealDate }])
+    return order.id
+  }
+
+  test.each([today, '2026-12-22'])('collects a confirmed order for %s, and doing it again changes nothing', async (date) => {
+    const id = storeOrder('confirmed', date)
+
+    expect((await collectOrder(id)).status).toBe('collected')
+    expect((await collectOrder(id)).status).toBe('collected')
+  })
+
+  test('refuses an order for a later date', async () => {
+    const id = storeOrder('confirmed', '2026-12-24')
+
+    await expect(collectOrder(id)).rejects.toMatchObject({ code: 'INVALID' })
+    expect((await getOrders({ page: 1 })).orders).toMatchObject([{ id, status: 'confirmed' }])
+  })
+
+  test('refuses a cancelled order and an unknown one', async () => {
+    await expect(collectOrder(storeOrder('cancelled', today))).rejects.toMatchObject({ code: 'INVALID' })
+    await expect(collectOrder('TDB-999999')).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  })
+
+  test('a collected order can no longer be cancelled', async () => {
+    const id = storeOrder('confirmed', today)
+    await collectOrder(id)
+
+    await expect(cancelOrder(id)).rejects.toMatchObject({ code: 'INVALID' })
   })
 })
 
