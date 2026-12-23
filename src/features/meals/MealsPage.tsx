@@ -1,6 +1,8 @@
 import { useSearchParams } from 'react-router'
+import { PageHeading } from '@/components/PageHeading'
 import { QuerySection } from '@/components/QuerySection'
 import { SelectField } from '@/components/SelectField'
+import { CartBar } from '@/features/cart/CartBar'
 import { CentreMeals } from './CentreMeals'
 import { useCentres } from './queries'
 
@@ -13,7 +15,7 @@ export function MealsPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Choose your meals</h1>
+      <PageHeading>Choose your meals</PageHeading>
       <QuerySection
         label="Centre choice"
         query={centres}
@@ -32,6 +34,7 @@ export function MealsPage() {
         <p className="text-muted">Select a centre to see its meals and prices.</p>
       )}
       {centreId && <CentreMeals centreId={centreId} />}
+      <CartBar />
     </div>
   )
 }
