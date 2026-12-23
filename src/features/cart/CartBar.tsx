@@ -16,7 +16,7 @@ function FilledCartBar({ centreId, lines }: { centreId: string; lines: CartLine[
   const count = countMeals(lines)
 
   return (
-    <div className="sticky bottom-0 -mx-4 flex items-center justify-between gap-4 border-t border-line/40 bg-surface px-4 py-3 lg:hidden">
+    <div className="sticky bottom-0 -mx-4 mt-auto flex items-center justify-between gap-4 rounded-t-2xl border-t border-line/30 bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised motion-safe:animate-rise lg:hidden">
       <p className="font-semibold">
         {count === 1 ? '1 meal' : `${count} meals`}
         {meals.data && `, ${formatRupees(priceCart(lines, meals.data).total)}`}

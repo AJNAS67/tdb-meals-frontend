@@ -1,12 +1,18 @@
 import type { Order } from '@/api'
 import { ButtonLink } from '@/components/ButtonLink'
+import { EmptyState } from '@/components/EmptyState'
+import { ReceiptIcon } from '@/components/icons'
 import { PageHeading } from '@/components/PageHeading'
 import { QuerySection } from '@/components/QuerySection'
+import { Reveal, RevealItem } from '@/components/Reveal'
+import { SkeletonBar, SkeletonCount } from '@/components/Skeleton'
 import { StatusBadge } from '@/features/orders/StatusBadge'
 import { formatDate } from '@/lib/dates'
 import { formatRupees } from '@/lib/money'
 import { useMyOrdersStore } from './myOrdersStore'
 import { useMyOrders } from './queries'
+
+const gridStyles = 'mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2 md:gap-4'
 
 /** For pilgrims, to find the order number again after leaving the confirmation page. */
 export function MyOrdersPage() {
@@ -14,10 +20,20 @@ export function MyOrdersPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeading>My orders</PageHeading>
-      <p className="text-muted">Orders placed on this device. Show the order number at the dining hall.</p>
-      {orderKeys.length > 0 ? <LoadedOrders orderKeys={orderKeys} /> : <p>You have no orders yet.</p>}
-      <ButtonLink to="/">{orderKeys.length > 0 ? 'Order more meals' : 'Choose meals'}</ButtonLink>
+      <Reveal>
+        <PageHeading>My orders</PageHeading>
+        <p className="mt-1 text-muted">Orders placed on this device. Show the order number at the dining hall.</p>
+      </Reveal>
+      {orderKeys.length > 0 ? (
+        <>
+          <LoadedOrders orderKeys={orderKeys} />
+          <ButtonLink to="/">Order more meals</ButtonLink>
+        </>
+      ) : (
+        <EmptyState icon={<ReceiptIcon />} message="You have no orders yet.">
+          <ButtonLink to="/">Choose meals</ButtonLink>
+        </EmptyState>
+      )}
     </div>
   )
 }
@@ -30,12 +46,16 @@ function LoadedOrders({ orderKeys }: { orderKeys: string[] }) {
       label="My order list"
       query={orders}
       loadingText="Loading your orders…"
+      skeleton={<OrderCardsSkeleton count={Math.min(orderKeys.length, 6)} />}
       errorText="We could not load your orders."
       resultText={describeOrders(orders.data?.length ?? 0)}
+      isEmpty={orders.data?.length === 0}
     >
-      <ul className="mt-3 grid grid-cols-1 items-start gap-3 md:grid-cols-2">
-        {orders.data?.map((order) => (
-          <OrderCard key={order.id} order={order} />
+      <ul className={gridStyles}>
+        {orders.data?.map((order, index) => (
+          <RevealItem key={order.id} order={index} className="card card-hover space-y-3">
+            <OrderCard order={order} />
+          </RevealItem>
         ))}
       </ul>
     </QuerySection>
@@ -45,7 +65,7 @@ function LoadedOrders({ orderKeys }: { orderKeys: string[] }) {
 /** Leaves out the name and phone number, because phones may be shared. */
 function OrderCard({ order }: { order: Order }) {
   return (
-    <li className="card space-y-3">
+    <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold">{order.id}</h2>
         <StatusBadge status={order.status} />
@@ -66,7 +86,28 @@ function OrderCard({ order }: { order: Order }) {
       <p className="flex justify-between border-t border-line/40 pt-3 font-bold">
         <span>Total</span> <span>{formatRupees(order.total)}</span>
       </p>
-    </li>
+    </>
+  )
+}
+
+function OrderCardsSkeleton({ count }: { count: number }) {
+  return (
+    <>
+      <SkeletonCount />
+      <div className={gridStyles}>
+        {Array.from({ length: count }, (_, index) => (
+          <div key={index} className="card space-y-3">
+            <div className="flex justify-between">
+              <SkeletonBar className="h-7.5 w-32" />
+              <SkeletonBar className="h-7.5 w-24" />
+            </div>
+            <SkeletonBar className="h-11 w-2/3" />
+            <SkeletonBar className="h-9 w-1/2" />
+            <SkeletonBar className="h-9" />
+          </div>
+        ))}
+      </div>
+    </>
   )
 }
 

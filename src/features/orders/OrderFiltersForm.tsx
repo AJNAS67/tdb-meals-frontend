@@ -49,7 +49,7 @@ export function OrderFiltersForm({ filters, onApply }: OrderFiltersFormProps) {
       noValidate
       role="search"
       aria-label="Find orders"
-      className="space-y-4 card"
+      className="space-y-4 card sm:p-6"
       onSubmit={(event) => void submit(event)}
     >
       <div className="grid gap-4 sm:grid-cols-3">

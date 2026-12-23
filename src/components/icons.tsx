@@ -34,6 +34,15 @@ export function CartIcon() {
   )
 }
 
+/** A tick that draws itself. */
+export function CheckIcon() {
+  return (
+    <Icon>
+      <path d="m5 12.5 4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className="motion-safe:animate-draw" />
+    </Icon>
+  )
+}
+
 /** A steaming bowl. */
 export function MealIcon() {
   return (
@@ -56,5 +65,16 @@ export function ReceiptIcon() {
     <Icon>
       <path d="M5 3h14v18l-3.5-2-3.5 2-3.5-2L5 21ZM9 8h6M9 12h6" />
     </Icon>
+  )
+}
+
+/** Something is being sent. The text beside it says what. */
+export function SpinnerIcon() {
+  return (
+    <span className="motion-safe:animate-spin">
+      <Icon>
+        <path d="M12 3a9 9 0 1 0 9 9" />
+      </Icon>
+    </span>
   )
 }

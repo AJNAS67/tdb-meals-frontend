@@ -10,16 +10,16 @@ export function Header() {
   const isStaff = useMatch('/orders') !== null
 
   return (
-    <header className="border-b border-line/40 bg-surface">
+    <header className="z-10 border-b border-line/30 bg-surface shadow-card md:sticky md:top-0">
       <nav
         aria-label="Main"
-        className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 md:gap-x-4"
+        className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-2 gap-y-1 px-4 py-2 md:gap-x-4"
       >
         <Link
           to={isStaff ? '/orders' : '/'}
-          className="mr-auto flex min-h-11 items-center gap-2 text-lg font-bold text-primary"
+          className="mr-auto flex min-h-11 items-center gap-2 text-lg font-bold tracking-tight text-primary"
         >
-          <span className="hidden size-9 items-center justify-center rounded-lg bg-primary text-surface sm:flex">
+          <span className="hidden size-9 items-center justify-center rounded-xl bg-primary text-surface sm:flex">
             <MealIcon />
           </span>
           TDB Meal Coupons
@@ -28,8 +28,15 @@ export function Header() {
         <div
           role="group"
           aria-label="View as"
-          className="flex w-full rounded-lg border border-primary md:w-auto"
+          className="relative flex w-full rounded-xl border border-primary md:w-auto"
         >
+          {/* The coloured half slides to the current side. */}
+          <span
+            aria-hidden="true"
+            className={`absolute inset-y-0 left-0 w-1/2 rounded-[0.6875rem] bg-primary duration-300 ease-out motion-safe:transition-transform ${
+              isStaff ? 'translate-x-full' : ''
+            }`}
+          />
           <SideLink to="/" isCurrent={!isStaff}>
             User
           </SideLink>
@@ -43,7 +50,7 @@ export function Header() {
 }
 
 const userLinkStyles =
-  'flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg px-2 font-semibold text-primary hover:bg-primary-soft aria-[current=page]:bg-primary-soft'
+  'flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 font-semibold text-primary transition-colors hover:bg-primary-soft aria-[current=page]:bg-primary-soft'
 
 function UserLinks() {
   const mealCount = useCartStore((cart) => countMeals(cart.lines))
@@ -57,7 +64,11 @@ function UserLinks() {
       <NavLink to="/cart" className={userLinkStyles}>
         {/* The space keeps the link's name "Cart 3", not "Cart3". */}
         Cart <CartIcon />
-        <span className="min-w-6 rounded-full bg-primary px-1.5 text-center text-sm leading-6 text-surface">
+        {/* The key makes a new element for each count, so it pops when a meal is added. */}
+        <span
+          key={mealCount}
+          className="min-w-6 rounded-full bg-primary px-1.5 text-center text-sm leading-6 text-surface motion-safe:animate-pop"
+        >
           {mealCount}
         </span>
       </NavLink>
@@ -72,8 +83,8 @@ function SideLink({ to, isCurrent, children }: { to: string; isCurrent: boolean;
       to={to}
       // "true", not "page", because the cart is also on the user side.
       aria-current={isCurrent ? 'true' : undefined}
-      className={`flex min-h-11 flex-1 items-center justify-center rounded-md px-4 font-semibold ${
-        isCurrent ? 'bg-primary text-surface' : 'text-primary hover:bg-primary-soft'
+      className={`relative flex min-h-11 flex-1 items-center justify-center rounded-xl px-4 font-semibold duration-300 motion-safe:transition-colors ${
+        isCurrent ? 'text-surface' : 'text-primary hover:bg-primary-soft'
       }`}
     >
       {children}

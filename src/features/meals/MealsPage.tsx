@@ -1,7 +1,9 @@
 import { useSearchParams } from 'react-router'
 import { PageHeading } from '@/components/PageHeading'
 import { QuerySection } from '@/components/QuerySection'
+import { Reveal } from '@/components/Reveal'
 import { SelectField } from '@/components/SelectField'
+import { SkeletonField } from '@/components/Skeleton'
 import { CartBar } from '@/features/cart/CartBar'
 import { useCartStore } from '@/features/cart/cartStore'
 import { CentreMeals } from './CentreMeals'
@@ -17,8 +19,8 @@ export function MealsPage() {
   const centreId = (findCentre(searchParams.get('centre')) ?? findCentre(cartCentreId) ?? centres.data?.[0])?.id
 
   return (
-    <div className="space-y-4">
-      <div className="grid grid-cols-1 items-center gap-4 rounded-2xl bg-primary-soft p-4 sm:p-6 md:grid-cols-2 md:gap-8">
+    <div className="flex flex-1 flex-col space-y-4 md:space-y-6">
+      <Reveal className="grid grid-cols-1 items-center gap-4 rounded-3xl bg-primary-soft p-4 sm:p-8 md:grid-cols-2 md:gap-8">
         <div>
           <PageHeading>Choose your meals</PageHeading>
           <p className="mt-1 text-muted">Order ahead, then show your order number at the dining hall.</p>
@@ -27,6 +29,7 @@ export function MealsPage() {
           label="Centre choice"
           query={centres}
           loadingText="Loading pilgrim centres…"
+          skeleton={<SkeletonField />}
           errorText="We could not load the pilgrim centres."
           resultText={centres.data?.length === 0 ? 'There are no pilgrim centres to order from right now.' : undefined}
         >
@@ -37,8 +40,8 @@ export function MealsPage() {
             onChange={(event) => setSearchParams({ centre: event.target.value })}
           />
         </QuerySection>
-      </div>
-      {centreId && <CentreMeals centreId={centreId} />}
+      </Reveal>
+      {(centreId || centres.isPending) && <CentreMeals centreId={centreId} />}
       <CartBar />
     </div>
   )

@@ -12,7 +12,15 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: 'list',
   // Uses the installed Google Chrome, so there is no browser to download.
-  use: { baseURL: url, channel: 'chrome', locale: 'en-IN', trace: 'retain-on-failure' },
+  use: {
+    baseURL: url,
+    channel: 'chrome',
+    locale: 'en-IN',
+    trace: 'retain-on-failure',
+    // Everything is on screen at once, so the contrast checks also see the rows further down.
+    // motion.spec.ts turns the animations on again.
+    contextOptions: { reducedMotion: 'reduce' },
+  },
   projects: [
     { name: 'phone', use: { viewport: { width: 360, height: 740 } } },
     { name: 'desktop', use: { viewport: { width: 1280, height: 800 } } },
