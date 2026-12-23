@@ -1,18 +1,12 @@
-import { useId, type ComponentProps } from 'react'
-import { fieldClassName } from './fieldStyles'
+import type { ComponentProps } from 'react'
+import { Field, type FieldProps } from './Field'
 
-interface TextFieldProps extends Omit<ComponentProps<'input'>, 'id' | 'className'> {
-  label: string
-}
+type TextFieldProps = FieldProps & Omit<ComponentProps<'input'>, 'id' | 'className'>
 
-export function TextField({ label, ...props }: TextFieldProps) {
-  const id = useId()
+export function TextField({ label, hint, error, ...props }: TextFieldProps) {
   return (
-    <div>
-      <label htmlFor={id} className="font-medium">
-        {label}
-      </label>
-      <input id={id} className={fieldClassName} {...props} />
-    </div>
+    <Field label={label} hint={hint} error={error}>
+      {(control) => <input {...props} {...control} />}
+    </Field>
   )
 }
