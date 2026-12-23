@@ -20,6 +20,7 @@ describe('order form', () => {
     expect(field('Phone number')).toHaveAccessibleDescription(/^Enter a 10-digit Indian mobile number\./)
     expect(field('Dining hall')).toHaveAccessibleDescription('Choose a dining hall.')
     expect(field('Date of the meals')).toHaveAccessibleDescription('Choose a date.')
+    expect(screen.getByText('4 fields need attention.')).toBeInTheDocument()
     expect(field('Name')).toBeInvalid()
     expect(field('Name')).toHaveFocus()
   })

@@ -31,6 +31,7 @@ export function OrderForm(props: OrderFormProps) {
     defaultValues: { name: '', phone: '', diningHallId: '', mealDate: '' },
   })
   const { errors } = formState
+  const errorCount = Object.keys(errors).length
 
   return (
     <form
@@ -70,6 +71,9 @@ export function OrderForm(props: OrderFormProps) {
         error={errors.mealDate?.message}
         {...register('mealDate')}
       />
+      <p role="status" className="font-medium text-danger">
+        {errorCount > 0 && (errorCount === 1 ? '1 field needs attention.' : `${errorCount} fields need attention.`)}
+      </p>
       {blockedReason && <p className="font-medium text-danger">{blockedReason}</p>}
       {errorMessage && <Alert message={errorMessage} />}
       {/* aria-disabled while sending, not disabled, so keyboard focus stays here if it fails. */}

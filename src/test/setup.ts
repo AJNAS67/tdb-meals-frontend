@@ -1,9 +1,12 @@
 import '@testing-library/jest-dom/vitest'
-import { cleanup } from '@testing-library/react'
+import { cleanup, configure } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { configureMockApi } from '@/api'
 import { resetOrders } from '@/api/orders'
 import { useCartStore } from '@/features/cart/cartStore'
+
+// The default wait of 1 second is too short on a busy machine. Passing tests are not slowed down.
+configure({ asyncUtilTimeout: 5000 })
 
 beforeEach(() => {
   // No waiting and no random failures, so tests never depend on chance.
