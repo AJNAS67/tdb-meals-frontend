@@ -1,4 +1,5 @@
-import { Link, Navigate, useLocation } from 'react-router'
+import { Navigate, useLocation } from 'react-router'
+import { ButtonLink } from '@/components/ButtonLink'
 import { PageHeading } from '@/components/PageHeading'
 import { formatDate } from '@/lib/dates'
 import { formatRupees } from '@/lib/money'
@@ -18,30 +19,35 @@ export function ConfirmationPage() {
   return (
     <div className="mx-auto max-w-lg space-y-4">
       <PageHeading>Order placed</PageHeading>
-      <div className="rounded-xl border border-success bg-success-soft p-4">
+      <div className="rounded-2xl border border-success bg-success-soft p-4">
         <p className="font-medium text-success">Order number</p>
-        <p className="text-2xl font-bold">{order.id}</p>
+        <p className="text-3xl font-bold">{order.id}</p>
         <p className="mt-1">Show this number at the dining hall.</p>
       </div>
-      <dl className="space-y-3">
-        {details.map(({ label, value }) => (
-          <div key={label}>
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className="font-semibold">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <h2 className="font-bold">Your meals</h2>
-      <ul className="space-y-1">
-        {order.lines.map((line) => (
-          <li key={line.mealId}>
-            {line.quantity} × {line.name}
-          </li>
-        ))}
-      </ul>
-      <Link to="/" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
-        Order more meals
-      </Link>
+      <div className="card space-y-4">
+        <dl className="space-y-3">
+          {details.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-sm text-muted">{label}</dt>
+              <dd className="font-semibold">{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2 className="font-bold">Your meals</h2>
+        <ul className="space-y-1">
+          {order.lines.map((line) => (
+            <li key={line.mealId}>
+              {line.quantity} × {line.name}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div className="flex flex-wrap gap-3">
+        <ButtonLink to="/my-orders">See my orders</ButtonLink>
+        <ButtonLink variant="secondary" to="/">
+          Order more meals
+        </ButtonLink>
+      </div>
     </div>
   )
 }

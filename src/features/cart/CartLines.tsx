@@ -28,7 +28,7 @@ export function CartLines({ lines, total, isLocked, onRemoved }: CartLinesProps)
       <legend className="sr-only">Meals in your cart</legend>
       <ul className="space-y-3">
         {lines.map((line) => (
-          <li key={line.mealId} className="rounded-xl border border-line/40 bg-surface p-4">
+          <li key={line.mealId} className="card">
             <div className="flex justify-between gap-4">
               <h2 className="min-w-0 font-semibold">{line.name}</h2>
               {line.isAvailable && <p className="font-bold">{formatRupees(line.lineTotal)}</p>}
@@ -59,7 +59,7 @@ export function CartLines({ lines, total, isLocked, onRemoved }: CartLinesProps)
           </li>
         ))}
       </ul>
-      <p role="status" className="mt-4 flex justify-between text-xl font-bold">
+      <p role="status" className="mt-4 flex justify-between rounded-2xl bg-primary-soft p-4 text-xl font-bold">
         <span>Total</span> <span>{formatRupees(total)}</span>
       </p>
     </fieldset>

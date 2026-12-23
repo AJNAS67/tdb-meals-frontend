@@ -8,7 +8,7 @@ test('opening another page moves focus to its heading and changes the tab title'
   expect(await screen.findByRole('heading', { name: 'Choose your meals' })).not.toHaveFocus()
   expect(document.title).toBe('Choose your meals | TDB Meal Coupons')
 
-  await user.click(screen.getByRole('link', { name: 'Cart (0)' }))
+  await user.click(screen.getByRole('link', { name: 'Cart 0' }))
 
   await waitFor(() => expect(screen.getByRole('heading', { name: 'Your cart' })).toHaveFocus())
   expect(document.title).toBe('Your cart | TDB Meal Coupons')

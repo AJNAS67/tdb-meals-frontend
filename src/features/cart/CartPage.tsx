@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { Link } from 'react-router'
+import { ButtonLink } from '@/components/ButtonLink'
 import { PageHeading } from '@/components/PageHeading'
 import { QuerySection } from '@/components/QuerySection'
 import { OrderForm } from '@/features/checkout/OrderForm'
@@ -21,12 +21,13 @@ export function CartPage() {
       ) : (
         <p>Your cart is empty.</p>
       )}
-      <Link
-        to={centreId ? `/?centre=${centreId}` : '/'}
-        className="inline-flex min-h-11 items-center font-semibold text-primary underline"
-      >
-        {centreId ? 'Add more meals' : 'Choose meals'}
-      </Link>
+      {centreId ? (
+        <ButtonLink variant="secondary" to={`/?centre=${centreId}`}>
+          Add more meals
+        </ButtonLink>
+      ) : (
+        <ButtonLink to="/">Choose meals</ButtonLink>
+      )}
     </div>
   )
 }

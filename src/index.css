@@ -11,11 +11,17 @@
   --color-line: #857b72;
   --color-primary: #8a3310;
   --color-primary-dark: #6e280c;
+  --color-primary-soft: #fcefe4;
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
   --color-success: #166534;
   --color-success-soft: #f0fdf4;
   --color-focus: #1d4ed8;
+}
+
+/* The white box around a meal, an order or a form. */
+@utility card {
+  @apply rounded-2xl border border-line/40 bg-surface p-4 shadow-sm;
 }
 
 @layer base {

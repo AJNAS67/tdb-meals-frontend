@@ -13,7 +13,7 @@ export function PageHeading({ children, ref }: PageHeadingProps) {
   }, [children])
 
   return (
-    <h1 ref={ref} tabIndex={-1} className="text-2xl font-bold">
+    <h1 ref={ref} tabIndex={-1} className="text-2xl font-bold sm:text-3xl">
       {children}
     </h1>
   )

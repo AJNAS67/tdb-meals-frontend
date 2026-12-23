@@ -38,7 +38,7 @@ export function OrderForm(props: OrderFormProps) {
     <form
       noValidate
       aria-label="Your details"
-      className="space-y-4"
+      className="card space-y-4 sm:p-6"
       onSubmit={(event) => void handleSubmit(onSubmit)(event)}
     >
       <h2 className="text-xl font-bold">Your details</h2>
@@ -82,6 +82,9 @@ export function OrderForm(props: OrderFormProps) {
       </p>
       {blockedReason && <p className="font-medium text-danger">{blockedReason}</p>}
       {errorMessage && <Alert message={errorMessage} />}
+      <p role="status" className="sr-only">
+        {isPending && 'Placing your order…'}
+      </p>
       {/* aria-disabled while sending, not disabled, so keyboard focus stays here if it fails. */}
       <Button
         type="submit"
@@ -91,9 +94,6 @@ export function OrderForm(props: OrderFormProps) {
       >
         {isPending ? 'Placing order…' : 'Place order'}
       </Button>
-      <p role="status" className="sr-only">
-        {isPending && 'Placing your order…'}
-      </p>
     </form>
   )
 }

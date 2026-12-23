@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { MAX_QUANTITY, type Meal } from '@/api'
 import { Button } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { MealIcon, PlusIcon } from '@/components/icons'
 import { useCartStore } from '@/features/cart/cartStore'
 import { formatRupees } from '@/lib/money'
 
@@ -23,22 +24,29 @@ export function MealList({ meals }: { meals: Meal[] }) {
   return (
     <>
       <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {meals.map((meal) => (
-          <li key={meal.id} className="rounded-xl border border-line/40 bg-surface p-4">
-            <div className="flex justify-between gap-4">
-              <h2 className="min-w-0 font-semibold">{meal.name}</h2>
-              <p className="text-lg font-bold text-primary">{formatRupees(meal.price)}</p>
-            </div>
-            <div className="mt-2 flex items-center justify-between gap-4">
-              <p role="status" className="text-sm font-medium text-success">
-                {describeQuantity(cart.lines.find((line) => line.mealId === meal.id)?.quantity)}
-              </p>
+        {meals.map((meal) => {
+          const quantity = cart.lines.find((line) => line.mealId === meal.id)?.quantity
+          return (
+            <li key={meal.id} className={`card flex items-center gap-3 ${quantity ? 'border-primary' : ''}`}>
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                <MealIcon />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-semibold">{meal.name}</h2>
+                <div className="flex flex-wrap items-baseline gap-x-2">
+                  <p className="text-lg font-bold text-primary">{formatRupees(meal.price)}</p>
+                  <p role="status" className="text-sm font-medium text-success">
+                    {describeQuantity(quantity)}
+                  </p>
+                </div>
+              </div>
               <Button variant="secondary" aria-label={`Add ${meal.name}`} onClick={() => handleAdd(meal)}>
+                <PlusIcon />
                 Add
               </Button>
-            </div>
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
       {mealToConfirm && (
         <ConfirmDialog
