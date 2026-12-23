@@ -3,15 +3,18 @@ import { PageHeading } from '@/components/PageHeading'
 import { QuerySection } from '@/components/QuerySection'
 import { SelectField } from '@/components/SelectField'
 import { CartBar } from '@/features/cart/CartBar'
+import { useCartStore } from '@/features/cart/cartStore'
 import { CentreMeals } from './CentreMeals'
 import { useCentres } from './queries'
 
 export function MealsPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const centres = useCentres()
+  const cartCentreId = useCartStore((cart) => cart.centreId)
 
-  // An unknown centre in the URL counts as no choice.
-  const centreId = centres.data?.find((centre) => centre.id === searchParams.get('centre'))?.id
+  // The centre in the URL, or else the one the cart is for, or else the first. An unknown one is skipped.
+  const findCentre = (id: string | null) => centres.data?.find((centre) => centre.id === id)
+  const centreId = (findCentre(searchParams.get('centre')) ?? findCentre(cartCentreId) ?? centres.data?.[0])?.id
 
   return (
     <div className="space-y-4">
@@ -25,19 +28,16 @@ export function MealsPage() {
           query={centres}
           loadingText="Loading pilgrim centres…"
           errorText="We could not load the pilgrim centres."
+          resultText={centres.data?.length === 0 ? 'There are no pilgrim centres to order from right now.' : undefined}
         >
           <SelectField
             label="Pilgrim centre"
-            placeholder="Select a centre"
             options={(centres.data ?? []).map(({ id, name }) => ({ value: id, label: name }))}
-            value={centreId ?? ''}
+            value={centreId}
             onChange={(event) => setSearchParams({ centre: event.target.value })}
           />
         </QuerySection>
       </div>
-      {centres.data && !centreId && (
-        <p className="text-muted">Select a centre to see its meals and prices.</p>
-      )}
       {centreId && <CentreMeals centreId={centreId} />}
       <CartBar />
     </div>

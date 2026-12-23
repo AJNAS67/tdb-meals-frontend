@@ -62,6 +62,7 @@ Screens use only `src/api/index.ts`, so a real backend can replace the mock with
 ## Key decisions
 
 - **No duplicate orders:** each order request carries a unique key, and the API returns the existing order if it sees the key again.
+- **A centre is already chosen:** the page opens with the centre from the URL, then the cart's, then the first one.
 - **One centre per cart:** dining halls belong to a centre. The app asks before replacing a cart from another centre.
 - **Dates use Indian time:** "not in the past" is checked against today's date in India.
 - **My orders without a login:** the device remembers a random key for each order it placed, and the API returns only the orders with those keys.
