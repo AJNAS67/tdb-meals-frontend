@@ -8,7 +8,7 @@ Built with React, TypeScript (strict) and Vite. There is no backend: a mock API 
 
 | Problem | What it adds | Status | PR |
 |---|---|---|---|
-| Setup | Vite project, tests, CI | Not started | On `main` |
+| Setup | Vite project, tests, CI | Done | On `main` |
 | P1 | Meals list | Not started | |
 | P2 | Cart and order form | Not started | |
 | P3 | Order confirmation | Not started | |
@@ -17,7 +17,7 @@ Built with React, TypeScript (strict) and Vite. There is no backend: a mock API 
 
 ## Run it
 
-These commands work once the setup phase is done. Needs Node 22.13 or later in the 22.x line.
+Needs Node 22.13 or later in the 22.x line, or Node 24 and above.
 
 ```bash
 npm install

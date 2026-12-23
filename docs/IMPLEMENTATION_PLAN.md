@@ -29,7 +29,7 @@ Mock API rules: every call returns a Promise after 200–1000 ms; 10% fail by de
 
 ## Stack
 
-Versions are pinned. The newest `react-router` 8 and `jsdom` 31 need a newer Node than 22.14, and `typescript-eslint` does not support TypeScript 7.
+Versions are pinned. ESLint stays on 9 because `eslint-plugin-jsx-a11y` does not support 10. The newest `react-router` 8 and `jsdom` 31 need a newer Node than 22.14, and `typescript-eslint` does not support TypeScript 7.
 
 | Need | Choice | Why |
 |---|---|---|
@@ -39,7 +39,7 @@ Versions are pinned. The newest `react-router` 8 and `jsdom` 31 need a newer Nod
 | Server data | TanStack Query 5 | Loading, error, retry and caching |
 | Cart | Zustand 5 with `persist` | Small, survives refresh |
 | Forms | React Hook Form 7 + Zod 4 | Field errors, one schema |
-| Unit tests | Vitest 4, React Testing Library, jsdom 29 | Preferred by the brief |
+| Unit tests | Vitest 5, React Testing Library, jsdom 29 | Preferred by the brief |
 | Browser tests | Playwright + axe | jsdom cannot measure layout or contrast |
 
 ## Architecture
@@ -108,10 +108,11 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 
 ### Phase 0: setup (on main, the only direct commits)
 
-- [ ] Vite React TS project, strict mode plus `noUncheckedIndexedAccess`, Tailwind tokens, ESLint with `jsx-a11y`
-- [ ] Vitest setup, and scripts `dev`, `build`, `lint`, `typecheck`, `test`, `test:e2e`
-- [ ] `.github/pull_request_template.md` with the brief's template, and a GitHub Actions workflow running lint, build and tests in parallel jobs
-- [ ] README, plan and CLAUDE.md committed; the repo owner creates the public repo `tdb-meals-frontend` and pushes
+- [x] Vite React TS project, strict mode plus `noUncheckedIndexedAccess`, Tailwind tokens, ESLint with `jsx-a11y`
+- [x] Vitest setup, and scripts `dev`, `build`, `lint`, `typecheck`, `test`
+- [x] `.github/pull_request_template.md` with the brief's template, and a GitHub Actions workflow running lint, build and tests in parallel jobs
+- [x] README, plan and CLAUDE.md committed
+- [ ] The repo owner creates the public repo `tdb-meals-frontend` and pushes
 
 ### P1: meals list (`feature/p1-meals-list`)
 
@@ -180,7 +181,7 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 - [ ] Skip link, page titles, focus moved to the heading on page change
 - [ ] Focus kept after Remove, Try again and Cancel order, when the button pressed disappears
 - [ ] A failed submit focuses the first invalid field and announces the number of errors
-- [ ] Playwright at 360 px and desktop: no horizontal scroll, whole order by keyboard only, axe checks including contrast
+- [ ] `test:e2e` script with Playwright at 360 px and desktop: no horizontal scroll, whole order by keyboard only, axe checks including contrast
 - [ ] Written keyboard walkthrough in the PR; README PR links completed on this branch, after PR 5 is opened, so main gets no direct commit
 
 ## PR workflow
