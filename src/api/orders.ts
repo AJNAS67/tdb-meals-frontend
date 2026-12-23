@@ -1,0 +1,79 @@
+import { todayInIndia } from '@/lib/dates'
+import { normalisePhone } from '@/lib/phone'
+import { ApiError } from './errors'
+import { simulateNetwork } from './network'
+import { centres, diningHalls, meals } from './seed'
+import type { CreateOrderRequest, Order, OrderLine } from './types'
+
+/** The most of one meal that a single order can contain. */
+export const MAX_QUANTITY = 20
+
+let orders: Order[] = []
+let ordersByKey = new Map<string, Order>()
+
+/** For tests: empties the mock's order storage. */
+export function resetOrders(): void {
+  orders = []
+  ordersByKey = new Map()
+}
+
+/** For tests: how many orders the mock has stored. */
+export function countOrders(): number {
+  return orders.length
+}
+
+/**
+ * Places an order. Sending the same idempotencyKey again returns the first order
+ * instead of creating another, so a retry can never order twice.
+ */
+export function createOrder(request: CreateOrderRequest): Promise<Order> {
+  return simulateNetwork(() => {
+    const existing = ordersByKey.get(request.idempotencyKey)
+    if (existing) return existing
+
+    const order = buildOrder(request)
+    orders.push(order)
+    ordersByKey.set(request.idempotencyKey, order)
+    return order
+  })
+}
+
+/** Checks everything again and sets the prices, because a server must not trust the browser. */
+function buildOrder(request: CreateOrderRequest): Order {
+  const centre = centres.find(({ id }) => id === request.centreId)
+  const hall = diningHalls.find(({ id }) => id === request.diningHallId)
+  const phone = normalisePhone(request.phone)
+  const pilgrimName = request.pilgrimName.trim()
+
+  if (!centre) throw invalid('This pilgrim centre does not exist.')
+  if (!hall || hall.centreId !== centre.id) throw invalid('Choose a dining hall at this centre.')
+  if (!pilgrimName) throw invalid('Enter your name.')
+  if (!phone) throw invalid('Enter a 10-digit Indian mobile number.')
+  if (request.mealDate < todayInIndia()) throw invalid('The date cannot be in the past.')
+  if (request.lines.length === 0) throw invalid('Add at least one meal.')
+
+  const lines = request.lines.map(({ mealId, quantity }): OrderLine => {
+    const meal = meals.find(({ id }) => id === mealId)
+    if (!meal || meal.centreId !== centre.id) throw invalid('A meal in your cart does not exist.')
+    if (!meal.isActive) throw invalid(`${meal.name} is no longer available.`)
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_QUANTITY) {
+      throw invalid(`Order 1 to ${MAX_QUANTITY} of each meal.`)
+    }
+    return { mealId, name: meal.name, price: meal.price, quantity }
+  })
+
+  return {
+    id: `TDB-${String(orders.length + 1).padStart(6, '0')}`,
+    centreName: centre.name,
+    diningHallName: hall.name,
+    pilgrimName,
+    phone,
+    mealDate: request.mealDate,
+    lines,
+    total: lines.reduce((sum, line) => sum + line.price * line.quantity, 0),
+  }
+}
+
+function invalid(message: string): ApiError {
+  return new ApiError('INVALID', message)
+}

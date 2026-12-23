@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { Meal } from '@/api'
+import { MAX_QUANTITY, type Meal } from '@/api'
 import { Button } from '@/components/Button'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { MAX_QUANTITY, useCartStore } from '@/features/cart/cartStore'
+import { useCartStore } from '@/features/cart/cartStore'
 import { formatRupees } from '@/lib/money'
 
 export function MealList({ meals }: { meals: Meal[] }) {

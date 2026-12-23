@@ -1,3 +1,5 @@
 export { getCentres, getDiningHalls, getMeals } from './centres'
 export { configureMockApi } from './config'
-export type { Centre, DiningHall, Meal } from './types'
+export { ApiError } from './errors'
+export { createOrder, MAX_QUANTITY } from './orders'
+export type { Centre, CreateOrderRequest, DiningHall, Meal, Order } from './types'

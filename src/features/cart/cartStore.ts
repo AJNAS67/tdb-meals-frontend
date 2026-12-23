@@ -1,8 +1,8 @@
 import { z } from 'zod'
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { MAX_QUANTITY } from '@/api'
 
-export const MAX_QUANTITY = 20
 export const CART_STORAGE_KEY = 'tdb-meals-cart'
 
 /** Names and prices are not stored, so the cart can never show an old price. */
@@ -24,6 +24,7 @@ interface CartState extends Cart {
   addMeal: (centreId: string, mealId: string) => void
   setQuantity: (mealId: string, quantity: number) => void
   removeMeal: (mealId: string) => void
+  clear: () => void
 }
 
 const emptyCart: Cart = { centreId: null, lines: [] }
@@ -55,6 +56,7 @@ export const useCartStore = create<CartState>()(
           const lines = cart.lines.filter((line) => line.mealId !== mealId)
           return lines.length > 0 ? { lines } : emptyCart
         }),
+      clear: () => set(emptyCart),
     }),
     {
       name: CART_STORAGE_KEY,

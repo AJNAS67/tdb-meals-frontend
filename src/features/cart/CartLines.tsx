@@ -1,17 +1,20 @@
+import { MAX_QUANTITY } from '@/api'
 import { Button } from '@/components/Button'
 import { QuantityStepper } from '@/components/QuantityStepper'
 import { formatRupees } from '@/lib/money'
-import { MAX_QUANTITY, useCartStore } from './cartStore'
+import { useCartStore } from './cartStore'
 import type { PricedLine } from './priceCart'
 
 interface CartLinesProps {
   lines: PricedLine[]
   total: number
+  /** True while an order is being placed, so the cart cannot change under it. */
+  isLocked: boolean
   /** Called after a line is removed, because its button had the keyboard focus. */
   onRemoved: () => void
 }
 
-export function CartLines({ lines, total, onRemoved }: CartLinesProps) {
+export function CartLines({ lines, total, isLocked, onRemoved }: CartLinesProps) {
   const setQuantity = useCartStore((cart) => cart.setQuantity)
   const removeMeal = useCartStore((cart) => cart.removeMeal)
 
@@ -21,7 +24,8 @@ export function CartLines({ lines, total, onRemoved }: CartLinesProps) {
   }
 
   return (
-    <div>
+    <fieldset disabled={isLocked} className="min-w-0">
+      <legend className="sr-only">Meals in your cart</legend>
       <ul className="space-y-3">
         {lines.map((line) => (
           <li key={line.mealId} className="rounded-xl border border-line/40 bg-surface p-4">
@@ -58,6 +62,6 @@ export function CartLines({ lines, total, onRemoved }: CartLinesProps) {
       <p role="status" className="mt-4 flex justify-between text-xl font-bold">
         <span>Total</span> <span>{formatRupees(total)}</span>
       </p>
-    </div>
+    </fieldset>
   )
 }

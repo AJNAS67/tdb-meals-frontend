@@ -1,4 +1,4 @@
-export type ApiErrorCode = 'NETWORK' | 'NOT_FOUND'
+export type ApiErrorCode = 'NETWORK' | 'NOT_FOUND' | 'INVALID'
 
 /** Every failed API call rejects with this, so screens can tell failures apart. */
 export class ApiError extends Error {
