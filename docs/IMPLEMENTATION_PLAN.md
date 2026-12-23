@@ -67,7 +67,8 @@ e2e/            Playwright
 |---|---|---|
 | `Button`, `TextField`, `SelectField` | P1 | P2, P4 |
 | `QuerySection` (loading, error + Try again, empty) | P1 | P2, P4 |
-| `QuantityStepper` | P2 | Meals and cart |
+| `Field` (label, hint and linked error) | P2 | Every text and select field |
+| `QuantityStepper` | P2 | Cart |
 | `ConfirmDialog` (native `<dialog>`) | P2 | P4 |
 | `Alert` | P3 | P4 |
 | `StatusBadge`, `Pagination` | P4 | Orders |
@@ -112,7 +113,7 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 - [x] Vitest setup, and scripts `dev`, `build`, `lint`, `typecheck`, `test`
 - [x] `.github/pull_request_template.md` with the brief's template, and a GitHub Actions workflow running lint, build and tests in parallel jobs
 - [x] README, plan and CLAUDE.md committed
-- [ ] The repo owner creates the public repo `tdb-meals-frontend` and pushes
+- [x] The repo owner creates the public repo `tdb-meals-frontend` and pushes
 
 ### P1: meals list (`feature/p1-meals-list`)
 
@@ -127,9 +128,9 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 
 ### P2: cart and order form (`feature/p2-cart-order-form`)
 
-- [ ] Cart store holding `{ centreId, lines: [{ mealId, quantity }] }`; saved data is validated on load, so corrupt storage gives an empty cart
-- [ ] Add, change quantity, remove, line totals, total in rupees; `getDiningHalls`
-- [ ] Form with name, phone, hall and date, with a message beside each invalid field
+- [x] Cart store holding `{ centreId, lines: [{ mealId, quantity }] }`; saved data is validated on load, so corrupt storage gives an empty cart
+- [x] Add, change quantity, remove, line totals, total in rupees; `getDiningHalls`
+- [x] Form with name, phone, hall and date, with a message beside each invalid field
 
 **Decisions**
 - Names and prices come from the meals query, not storage, so an old price is never shown. A meal that is no longer available is flagged and blocks ordering.
@@ -138,6 +139,7 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 - Phone is an Indian mobile: spaces, hyphens, `+91` or a leading `0` are accepted, and 10 digits are stored.
 - "Today" is the date in India, worked out at submit time. Using UTC would give yesterday until 5:30 am. Today is allowed, with no upper limit.
 - Form details are not saved to storage, because phones may be shared.
+- The meals list has one Add button that shows how many are in the cart. Quantities are changed in the cart, so the button never disappears under the pilgrim's finger or keyboard focus.
 - Until P3 merges, a valid form shows only "Details checked".
 
 **Tests:** 2 × ₹60 + 1 × ₹40 = ₹160; cart survives remount; corrupt storage; each field error; date check at 00:30 IST.
@@ -205,3 +207,4 @@ Add a row only when something really happened. This is used in the walkthrough.
 |---|---|---|---|
 | Setup | Pinned Vitest 4 | npm 10 crashed while installing it | Moved to Vitest 5, which installs with npm 10 |
 | P1 | Named both the centre section and its dropdown "Pilgrim centre" | Screen readers would hear the name twice, and tests found two matches | Renamed the section "Centre choice" |
+| P1, fixed in P2 | `QuerySection` showed the error box whenever a query had failed | A failed background refresh hid meals that were already loaded | Loaded data now stays on screen, with a test |

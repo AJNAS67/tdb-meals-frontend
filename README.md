@@ -9,8 +9,8 @@ Built with React, TypeScript (strict) and Vite. There is no backend: a mock API 
 | Problem | What it adds | Status | PR |
 |---|---|---|---|
 | Setup | Vite project, tests, CI | Done | On `main` |
-| P1 | Meals list | In review | |
-| P2 | Cart and order form | Not started | |
+| P1 | Meals list | Merged | [#1](https://github.com/AJNAS67/tdb-meals-frontend/pull/1) |
+| P2 | Cart and order form | In review | |
 | P3 | Order confirmation | Not started | |
 | P4 | Orders list | Not started | |
 | P5 | Mobile and accessibility | Not started | |
