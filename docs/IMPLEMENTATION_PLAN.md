@@ -229,6 +229,17 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 
 **Tests:** newest first; other devices' orders are left out; a staff cancellation shows; failure then retry; orders survive a refresh; staff see no cart or My orders; keyboard and axe checks.
 
+### Default centre (`feature/default-centre`)
+
+- [x] The meals page opens with a centre already chosen, so meals and prices show at once
+
+**Decisions**
+- The order is: the centre in the URL, then the centre of the cart, then the first centre. Using the cart's centre avoids being asked to replace the cart after coming back to the page.
+- The default is worked out on each render and not written to the URL. The URL still holds only what the pilgrim picked, and the Back button needs no extra press.
+- The risk is that a pilgrim does not notice the centre. It stays visible above the meals, and the confirmation names it.
+
+**Tests:** no centre and an unknown centre both show the first; the cart's centre comes before the first; the URL comes before the cart.
+
 ## PR workflow
 
 Claude writes the code, commits and PR text, and reviews the full diff. The repo owner reads the diff, pushes, opens the PR, posts at least one line comment, and merges on github.com. Claude then fixes the point or drafts the reply. Comments must come from the real review. Real AI corrections go in the log below.

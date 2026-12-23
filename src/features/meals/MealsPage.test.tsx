@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { configureMockApi } from '@/api'
+import { useCartStore } from '@/features/cart/cartStore'
 import { renderApp } from '@/test/renderApp'
 
 async function findMealNames() {
@@ -14,11 +15,11 @@ describe('meals list', () => {
   test('shows the meals and prices of the centre the pilgrim picks', async () => {
     const { user, router } = renderApp()
 
-    await user.selectOptions(await screen.findByLabelText('Pilgrim centre'), 'Pamba Pilgrim Centre')
+    await user.selectOptions(await screen.findByLabelText('Pilgrim centre'), 'Nilakkal Pilgrim Centre')
 
-    expect(await findMealNames()).toContain('Masala Dosa')
-    expect(screen.getByText('₹45')).toBeInTheDocument()
-    expect(router.state.location.search).toBe('?centre=pamba')
+    expect(await screen.findByRole('heading', { name: 'Appam and Vegetable Stew' })).toBeInTheDocument()
+    expect(screen.getByText('₹55')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?centre=nilakkal')
   })
 
   test('typing "lun" shows Veg Lunch Thali and hides meals that do not match', async () => {
@@ -54,11 +55,21 @@ describe('meals list', () => {
     expect(screen.queryByText('Loading meals…')).not.toBeInTheDocument()
   })
 
-  test('asks for a centre when the URL has an unknown one', async () => {
-    renderApp('/?centre=unknown')
+  test.each(['/', '/?centre=unknown'])('shows the first centre when %s names none', async (url) => {
+    renderApp(url)
 
-    expect(await screen.findByLabelText('Pilgrim centre')).toHaveValue('')
-    expect(screen.getByText(/Select a centre to see/)).toBeInTheDocument()
+    expect(await screen.findByLabelText('Pilgrim centre')).toHaveDisplayValue('Pamba Pilgrim Centre')
+    expect(await findMealNames()).toContain('Masala Dosa')
+  })
+
+  test('starts with the centre of the cart, unless the URL names another', async () => {
+    useCartStore.getState().addMeal('nilakkal', 'nilakkal-dinner')
+    const { router } = renderApp()
+    expect(await screen.findByLabelText('Pilgrim centre')).toHaveDisplayValue('Nilakkal Pilgrim Centre')
+
+    await act(() => router.navigate('/?centre=pamba'))
+
+    expect(screen.getByLabelText('Pilgrim centre')).toHaveDisplayValue('Pamba Pilgrim Centre')
   })
 })
 
@@ -79,7 +90,7 @@ describe('failed loads', () => {
     const { user } = renderApp()
     const centrePicker = await screen.findByLabelText('Pilgrim centre')
     configureMockApi({ failureRate: 1 })
-    await user.selectOptions(centrePicker, 'Pamba Pilgrim Centre')
+    await user.selectOptions(centrePicker, 'Nilakkal Pilgrim Centre')
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not load the meals.')
 
     configureMockApi({ failureRate: 0 })
