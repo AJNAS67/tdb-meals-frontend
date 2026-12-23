@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react'
+import { Alert } from './Alert'
 import { Button } from './Button'
 
 interface QuerySectionProps {
@@ -38,10 +39,9 @@ export function QuerySection(props: QuerySectionProps) {
         {hasData && resultText}
       </p>
       {hasFailed && (
-        <div role="alert" className="rounded-lg border border-danger bg-danger-soft p-4">
-          <p className="mb-3 font-medium text-danger">{errorText}</p>
+        <Alert message={errorText}>
           <Button onClick={handleRetry}>Try again</Button>
-        </div>
+        </Alert>
       )}
       {hasData && children}
     </section>
