@@ -8,10 +8,11 @@ import { routes } from '@/app/routes'
 /** Renders the whole app at a URL, with its own router and empty cache. */
 export function renderApp(url = '/') {
   const router = createMemoryRouter(routes, { initialEntries: [url] })
+  const queryClient = createQueryClient()
   render(
-    <QueryClientProvider client={createQueryClient()}>
+    <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   )
-  return { router, user: userEvent.setup() }
+  return { router, queryClient, user: userEvent.setup() }
 }

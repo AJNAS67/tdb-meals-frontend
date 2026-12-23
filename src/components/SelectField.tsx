@@ -1,30 +1,29 @@
-import { useId, type ComponentProps } from 'react'
-import { fieldClassName } from './fieldStyles'
+import type { ComponentProps } from 'react'
+import { Field, type FieldProps } from './Field'
 
-interface SelectFieldProps extends Omit<ComponentProps<'select'>, 'id' | 'className' | 'children'> {
-  label: string
+interface SelectFieldProps
+  extends FieldProps, Omit<ComponentProps<'select'>, 'id' | 'className' | 'children'> {
   /** Shown while nothing is chosen. */
   placeholder: string
   options: { value: string; label: string }[]
 }
 
-export function SelectField({ label, placeholder, options, ...props }: SelectFieldProps) {
-  const id = useId()
+export function SelectField(props: SelectFieldProps) {
+  const { label, hint, error, placeholder, options, ...selectProps } = props
   return (
-    <div>
-      <label htmlFor={id} className="font-medium">
-        {label}
-      </label>
-      <select id={id} className={fieldClassName} {...props}>
-        <option value="" disabled>
-          {placeholder}
-        </option>
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
+    <Field label={label} hint={hint} error={error}>
+      {(control) => (
+        <select {...selectProps} {...control}>
+          <option value="" disabled>
+            {placeholder}
           </option>
-        ))}
-      </select>
-    </div>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      )}
+    </Field>
   )
 }

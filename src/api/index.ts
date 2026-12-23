@@ -1,3 +1,3 @@
-export { getCentres, getMeals } from './centres'
+export { getCentres, getDiningHalls, getMeals } from './centres'
 export { configureMockApi } from './config'
-export type { Centre, Meal } from './types'
+export type { Centre, DiningHall, Meal } from './types'
