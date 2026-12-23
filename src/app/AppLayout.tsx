@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, ScrollRestoration } from 'react-router'
 import { countMeals, useCartStore } from '@/features/cart/cartStore'
 
 export function AppLayout() {
@@ -22,9 +22,14 @@ export function AppLayout() {
       <main className="mx-auto max-w-5xl px-4 py-6">
         <Outlet />
       </main>
-      <footer className="mx-auto max-w-5xl px-4 pb-6 text-sm font-medium text-success">
-        All meals are strictly vegetarian.
+      <footer className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 px-4 pb-6 text-sm">
+        <p className="font-medium text-success">All meals are strictly vegetarian.</p>
+        <Link to="/orders" className="flex min-h-11 items-center text-primary underline">
+          Staff: look up orders
+        </Link>
       </footer>
+      {/* A new page starts at the top, and Back returns to where the reader was. */}
+      <ScrollRestoration />
     </>
   )
 }
