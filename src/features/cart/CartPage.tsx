@@ -1,5 +1,6 @@
 import { useRef } from 'react'
 import { Link } from 'react-router'
+import { PageHeading } from '@/components/PageHeading'
 import { QuerySection } from '@/components/QuerySection'
 import { OrderForm } from '@/features/checkout/OrderForm'
 import { usePlaceOrder } from '@/features/checkout/usePlaceOrder'
@@ -14,9 +15,7 @@ export function CartPage() {
 
   return (
     <div className="space-y-4">
-      <h1 ref={headingRef} tabIndex={-1} className="text-2xl font-bold">
-        Your cart
-      </h1>
+      <PageHeading ref={headingRef}>Your cart</PageHeading>
       {centreId ? (
         <FilledCart centreId={centreId} onRemoved={() => headingRef.current?.focus()} />
       ) : (
@@ -45,7 +44,7 @@ function FilledCart({ centreId, onRemoved }: { centreId: string; onRemoved: () =
       loadingText="Loading your cart…"
       errorText="We could not load your cart. Your meals are still saved."
     >
-      <div className="grid items-start gap-8 lg:grid-cols-2">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
         <CartLines lines={lines} total={total} isLocked={isPending} onRemoved={onRemoved} />
         <OrderForm
           centreId={centreId}
