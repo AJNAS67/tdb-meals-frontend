@@ -38,9 +38,13 @@ export interface OrderLine {
   quantity: number
 }
 
+export const orderStatuses = ['confirmed', 'collected', 'cancelled'] as const
+export type OrderStatus = (typeof orderStatuses)[number]
+
 export interface Order {
   /** The order number shown to pilgrims, for example TDB-000001. */
   id: string
+  status: OrderStatus
   centreName: string
   diningHallName: string
   pilgrimName: string
@@ -50,4 +54,23 @@ export interface Order {
   lines: OrderLine[]
   /** Whole rupees. */
   total: number
+}
+
+export interface OrdersQuery {
+  /** The date of the meals, YYYY-MM-DD. */
+  date?: string
+  status?: OrderStatus
+  /** A whole phone number, or some digits of it. */
+  phone?: string
+  /** Starts at 1. */
+  page: number
+}
+
+export interface OrdersPage {
+  orders: Order[]
+  /** How many orders match, on all pages. */
+  total: number
+  /** The page returned. This is the last page when the one asked for is past the end. */
+  page: number
+  pageCount: number
 }
