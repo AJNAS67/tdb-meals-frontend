@@ -18,7 +18,7 @@ export function OrderList({ orders, isOutdated, onCancel }: OrderListProps) {
       {orders.map((order) => (
         <li
           key={order.id}
-          className="grid gap-3 rounded-xl border border-line/40 bg-surface p-4 lg:grid-cols-[4fr_3fr_4fr_4rem_7rem_6rem] lg:items-center lg:gap-4"
+          className="grid grid-cols-1 gap-3 *:min-w-0 rounded-xl border border-line/40 bg-surface p-4 lg:grid-cols-[4fr_3fr_4fr_4rem_7rem_6rem] lg:items-center lg:gap-4"
         >
           <div>
             <h2 className="font-bold">{order.id}</h2>
@@ -28,7 +28,7 @@ export function OrderList({ orders, isOutdated, onCancel }: OrderListProps) {
             </p>
           </div>
           <div className="min-w-0">
-            <p className="font-semibold wrap-break-word">{order.pilgrimName}</p>
+            <p className="font-semibold">{order.pilgrimName}</p>
             <p>{order.phone}</p>
           </div>
           <ul>
