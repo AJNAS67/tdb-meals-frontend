@@ -212,3 +212,4 @@ Add a row only when something really happened. This is used in the walkthrough.
 | P1, fixed in P2 | `QuerySection` showed the error box whenever a query had failed | A failed background refresh hid meals that were already loaded | Loaded data now stays on screen, with a test |
 | P2 | Saved the cart without watching for changes from other tabs | An old tab overwrote the cart: 3 meals added, 1 kept | Each tab now loads the cart when another tab changes it, with a test |
 | P3 | Emptied the cart as soon as navigation finished | "Your cart is empty" flashed up before the confirmation appeared | The confirmation is now drawn first (`flushSync`) |
+| P3 | A test checked the "Placing order…" state during a 50 ms delay | It passed or failed depending on how busy the machine was | The order now stays pending for the whole test |

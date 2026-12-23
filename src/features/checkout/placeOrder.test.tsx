@@ -48,12 +48,12 @@ describe('placing an order', () => {
   test('locks the cart and shows progress while the order is sent', async () => {
     const { user } = renderApp('/cart')
     await fillForm(user)
-    configureMockApi({ minDelayMs: 50, maxDelayMs: 50 })
+    // Far longer than the test, so the order is still being sent when we look.
+    configureMockApi({ minDelayMs: 60_000, maxDelayMs: 60_000 })
     await user.click(placeOrderButton())
 
     expect(await screen.findByRole('button', { name: 'Placing order…' })).toHaveFocus()
     expect(screen.getByRole('button', { name: 'Remove Breakfast' })).toBeDisabled()
-    expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
   })
 
   test('after a failure, the cart and form are unchanged and a retry works', async () => {
