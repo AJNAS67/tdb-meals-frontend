@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useQuery } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { getDiningHalls } from '@/api'
+import { Alert } from '@/components/Alert'
 import { Button } from '@/components/Button'
 import { QuerySection } from '@/components/QuerySection'
 import { SelectField } from '@/components/SelectField'
@@ -13,9 +14,14 @@ interface OrderFormProps {
   centreId: string
   /** Set when the cart itself needs fixing first. */
   blockedReason?: string
+  isPending: boolean
+  /** Why the last attempt failed. */
+  errorMessage?: string
+  onSubmit: (details: OrderDetails) => void
 }
 
-export function OrderForm({ centreId, blockedReason }: OrderFormProps) {
+export function OrderForm(props: OrderFormProps) {
+  const { centreId, blockedReason, isPending, errorMessage, onSubmit } = props
   const halls = useQuery({
     queryKey: ['dining-halls', centreId],
     queryFn: () => getDiningHalls(centreId),
@@ -31,8 +37,7 @@ export function OrderForm({ centreId, blockedReason }: OrderFormProps) {
       noValidate
       aria-label="Your details"
       className="space-y-4"
-      // P3 places the order here.
-      onSubmit={(event) => void handleSubmit(() => undefined)(event)}
+      onSubmit={(event) => void handleSubmit(onSubmit)(event)}
     >
       <h2 className="text-xl font-bold">Your details</h2>
       <TextField label="Name" autoComplete="name" error={errors.name?.message} {...register('name')} />
@@ -66,11 +71,18 @@ export function OrderForm({ centreId, blockedReason }: OrderFormProps) {
         {...register('mealDate')}
       />
       {blockedReason && <p className="font-medium text-danger">{blockedReason}</p>}
-      <Button type="submit" className="w-full" disabled={Boolean(blockedReason)}>
-        Check details
+      {errorMessage && <Alert message={errorMessage} />}
+      {/* aria-disabled while sending, not disabled, so keyboard focus stays here if it fails. */}
+      <Button
+        type="submit"
+        className="w-full aria-disabled:cursor-wait aria-disabled:opacity-60"
+        disabled={Boolean(blockedReason)}
+        aria-disabled={isPending}
+      >
+        {isPending ? 'Placing order…' : 'Place order'}
       </Button>
-      <p role="status" className="font-medium text-success">
-        {formState.isSubmitSuccessful && 'Details checked.'}
+      <p role="status" className="sr-only">
+        {isPending && 'Placing your order…'}
       </p>
     </form>
   )
