@@ -9,7 +9,7 @@ Built with React, TypeScript (strict) and Vite. There is no backend: a mock API 
 | Problem | What it adds | Status | PR |
 |---|---|---|---|
 | Setup | Vite project, tests, CI | Done | On `main` |
-| P1 | Meals list | Not started | |
+| P1 | Meals list | In review | |
 | P2 | Cart and order form | Not started | |
 | P3 | Order confirmation | Not started | |
 | P4 | Orders list | Not started | |
@@ -39,6 +39,8 @@ Each call takes 200–1000 ms and fails 10% of the time. To change the failure r
 # 0 = never fail, 1 = always fail
 VITE_MOCK_FAILURE_RATE=0
 ```
+
+To change it without restarting, run `configureMockApi({ failureRate: 1 })` in the browser console (dev server only).
 
 Data is kept in memory, so refreshing the page undoes new orders and cancellations. The cart is saved in the browser and survives a refresh.
 
