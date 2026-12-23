@@ -65,6 +65,12 @@ export const useCartStore = create<CartState>()(
   ),
 )
 
+// The browser sends this event when another tab changes the cart. Loading the new cart here
+// stops this tab from saving its old copy over it later.
+window.addEventListener('storage', (event) => {
+  if (event.key === CART_STORAGE_KEY) void useCartStore.persist.rehydrate()
+})
+
 export function countMeals(lines: CartLine[]): number {
   return lines.reduce((count, line) => count + line.quantity, 0)
 }

@@ -58,6 +58,17 @@ describe('cart', () => {
     expect(screen.getByText('Your cart is empty.')).toBeInTheDocument()
   })
 
+  test('picks up a cart change made in another tab', async () => {
+    renderApp('/cart')
+    const storage = `{"state":{"centreId":"pamba","lines":[{"mealId":"${thali}","quantity":2}]},"version":0}`
+
+    localStorage.setItem(CART_STORAGE_KEY, storage)
+    window.dispatchEvent(new StorageEvent('storage', { key: CART_STORAGE_KEY }))
+
+    expect(await screen.findByRole('link', { name: 'Cart (2)' })).toBeInTheDocument()
+    expect(await findTotal()).toHaveTextContent('₹120')
+  })
+
   test('changing a quantity updates the total and stops at 1', async () => {
     fillCart()
     const { user } = renderApp('/cart')

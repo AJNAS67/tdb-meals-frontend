@@ -208,3 +208,4 @@ Add a row only when something really happened. This is used in the walkthrough.
 | Setup | Pinned Vitest 4 | npm 10 crashed while installing it | Moved to Vitest 5, which installs with npm 10 |
 | P1 | Named both the centre section and its dropdown "Pilgrim centre" | Screen readers would hear the name twice, and tests found two matches | Renamed the section "Centre choice" |
 | P1, fixed in P2 | `QuerySection` showed the error box whenever a query had failed | A failed background refresh hid meals that were already loaded | Loaded data now stays on screen, with a test |
+| P2 | Saved the cart without watching for changes from other tabs | An old tab overwrote the cart: 3 meals added, 1 kept | Each tab now loads the cart when another tab changes it, with a test |
