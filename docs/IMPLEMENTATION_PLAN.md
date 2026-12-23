@@ -70,7 +70,7 @@ e2e/            Playwright
 | `Field` (label, hint and linked error) | P2 | Every text and select field |
 | `QuantityStepper` | P2 | Cart |
 | `ConfirmDialog` (native `<dialog>`) | P2 | P4 |
-| `Alert` | P3 | P4 |
+| `Alert` | P3 | `QuerySection`, P4 |
 | `StatusBadge`, `Pagination` | P4 | Orders |
 
 ## Design
@@ -146,14 +146,16 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 
 ### P3: order confirmation (`feature/p3-order-confirmation`)
 
-- [ ] `createOrder` validates everything again and calculates the total itself
-- [ ] Submit, pending state, failure message, confirmation page, empty the cart
+- [x] `createOrder` validates everything again and calculates the total itself
+- [x] Submit, pending state, failure message, confirmation page, empty the cart
 
 **Decisions**
-- Three guards against duplicates: the button is disabled while pending, a ref blocks a second tap before React re-renders, and each request carries an `idempotencyKey`. The API returns the existing order if it sees the same key again.
+- Three guards against duplicates: the button is marked disabled while pending (with `aria-disabled`, so it keeps keyboard focus), a ref blocks a second tap before React re-renders, and each request carries an `idempotencyKey`. The API returns the existing order if it sees the same key again.
 - A retry with the same details reuses the key; changed details get a new one. This adds a field to `createOrder`, to explain in the PR.
 - No automatic retry for orders. On failure nothing is reset.
-- The order is passed in navigation state, so refreshing the confirmation page keeps it. Opening that page directly goes to the meals list.
+- The order is passed in navigation state, without the name and phone number, so refreshing the confirmation page keeps it. Opening that page directly goes to the meals list.
+- The cart is locked while an order is being sent. A meal added from another page in that moment is cleared with the rest; keeping part of the cart would risk ordering the same meals twice.
+- When the API refuses an order, its reason is shown and the meals are loaded again.
 - Payment is out of scope, so the screen says "Total", not "Paid".
 
 **Tests:** double-click creates one order (count in the mock DB); same key twice returns one order; failure keeps cart and form, then retry works; success empties the cart.
@@ -209,3 +211,5 @@ Add a row only when something really happened. This is used in the walkthrough.
 | P1 | Named both the centre section and its dropdown "Pilgrim centre" | Screen readers would hear the name twice, and tests found two matches | Renamed the section "Centre choice" |
 | P1, fixed in P2 | `QuerySection` showed the error box whenever a query had failed | A failed background refresh hid meals that were already loaded | Loaded data now stays on screen, with a test |
 | P2 | Saved the cart without watching for changes from other tabs | An old tab overwrote the cart: 3 meals added, 1 kept | Each tab now loads the cart when another tab changes it, with a test |
+| P3 | Emptied the cart as soon as navigation finished | "Your cart is empty" flashed up before the confirmation appeared | The confirmation is now drawn first (`flushSync`) |
+| P3 | A test checked the "Placing order…" state during a 50 ms delay | It passed or failed depending on how busy the machine was | The order now stays pending for the whole test |

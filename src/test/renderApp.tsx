@@ -1,6 +1,8 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+// In Vitest, the provider from 'react-router/dom' does not share its context with 'react-router',
+// so tests use the plain one. The app uses the /dom version.
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { createQueryClient } from '@/app/queryClient'
 import { routes } from '@/app/routes'

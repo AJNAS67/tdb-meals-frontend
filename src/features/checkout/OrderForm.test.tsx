@@ -1,5 +1,6 @@
 import { screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
+import { countOrders } from '@/api/orders'
 import { useCartStore } from '@/features/cart/cartStore'
 import { renderApp } from '@/test/renderApp'
 import { orderFormSchema } from './orderFormSchema'
@@ -13,7 +14,7 @@ describe('order form', () => {
     const { user } = renderApp('/cart')
     await screen.findByLabelText('Dining hall')
 
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
 
     expect(field('Name')).toHaveAccessibleDescription('Enter your name.')
     expect(field('Phone number')).toHaveAccessibleDescription(/^Enter a 10-digit Indian mobile number\./)
@@ -40,14 +41,14 @@ describe('order form', () => {
     await user.type(field('Name'), 'Lakshmi')
     await user.type(field('Phone number'), '+91 98765 43210')
     await user.type(field('Date of the meals'), '2020-01-01')
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
     expect(field('Date of the meals')).toHaveAccessibleDescription('The date cannot be in the past.')
-    expect(screen.queryByText('Details checked.')).not.toBeInTheDocument()
+    expect(countOrders()).toBe(0)
 
     await user.clear(field('Date of the meals'))
     await user.type(field('Date of the meals'), '2999-01-01')
-    await user.click(screen.getByRole('button', { name: 'Check details' }))
-    expect(await screen.findByText('Details checked.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Place order' }))
+    expect(await screen.findByRole('heading', { name: 'Order placed' })).toBeInTheDocument()
   })
 })
 

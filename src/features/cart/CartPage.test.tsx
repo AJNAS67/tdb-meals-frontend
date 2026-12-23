@@ -109,10 +109,10 @@ describe('cart', () => {
 
     expect(await screen.findByText('No longer available')).toBeInTheDocument()
     expect(await findTotal()).toHaveTextContent('₹160')
-    expect(screen.getByRole('button', { name: 'Check details' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Place order' })).toBeDisabled()
 
     await user.click(screen.getByRole('button', { name: 'Remove Festival Lunch Sadya' }))
-    expect(screen.getByRole('button', { name: 'Check details' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: 'Place order' })).toBeEnabled()
   })
 })
 
