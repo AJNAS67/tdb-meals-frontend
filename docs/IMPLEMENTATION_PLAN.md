@@ -216,6 +216,7 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 
 - [x] Header with a cart icon and count, and no underline; a soft panel around the centre choice; compact meal cards that show what is in the cart
 - [x] `/my-orders`: the orders placed on this device, with their current status
+- [x] A User / Staff switch in the header; My orders and Cart show only on the user side
 
 **Decisions**
 - The brief does not ask for my orders. It was added because the order number is needed at the dining hall and could not be found again after leaving the confirmation page.
@@ -223,8 +224,10 @@ Labels, focus styles and error links are built from P1. This phase proves and co
 - Only the keys are saved, so the status is always the one from the API. The page leaves out the name and phone number, because phones may be shared.
 - The mock now keeps placed orders in session storage. Otherwise my orders would be empty after a refresh. They go when the tab closes, because they hold names and phone numbers.
 - Pilgrims cannot cancel here. That stays with staff.
+- The address decides the side: `/orders` is staff and every other page is user. It is not saved anywhere else, so a refresh or a shared link is always right. It replaces the staff link in the footer.
+- The switch is not a login. Staff login is out of scope, so anyone can still open the staff side.
 
-**Tests:** newest first; other devices' orders are left out; a staff cancellation shows; failure then retry; orders survive a refresh; keyboard and axe checks.
+**Tests:** newest first; other devices' orders are left out; a staff cancellation shows; failure then retry; orders survive a refresh; staff see no cart or My orders; keyboard and axe checks.
 
 ## PR workflow
 

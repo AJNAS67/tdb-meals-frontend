@@ -43,3 +43,23 @@ test('the cart bar shows the number of meals and the total', async () => {
   expect(await screen.findByText('2 meals, ₹100')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'View cart' })).toHaveAttribute('href', '/cart')
 })
+
+test('users see My orders and Cart, and staff do not', async () => {
+  useCartStore.getState().addMeal('pamba', 'pamba-breakfast')
+  const { user } = renderApp('/cart')
+  expect(screen.getByRole('link', { name: 'My orders' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'User' })).toHaveAttribute('aria-current', 'true')
+
+  await user.click(screen.getByRole('link', { name: 'Staff' }))
+
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Orders' })).toHaveFocus())
+  expect(screen.getByRole('link', { name: 'Staff' })).toHaveAttribute('aria-current', 'true')
+  expect(screen.getByRole('link', { name: 'User' })).not.toHaveAttribute('aria-current')
+  expect(screen.queryByRole('link', { name: 'My orders' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /^Cart/ })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('link', { name: 'User' }))
+
+  // Looking at the staff side does not lose the cart.
+  expect(await screen.findByRole('link', { name: 'Cart 1' })).toBeInTheDocument()
+})

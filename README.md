@@ -65,6 +65,7 @@ Screens use only `src/api/index.ts`, so a real backend can replace the mock with
 - **One centre per cart:** dining halls belong to a centre. The app asks before replacing a cart from another centre.
 - **Dates use Indian time:** "not in the past" is checked against today's date in India.
 - **My orders without a login:** the device remembers a random key for each order it placed, and the API returns only the orders with those keys.
+- **User and staff sides:** a switch in the header changes sides, and each side shows only its own links. It is not a login.
 - **Filters live in the URL:** the orders page keeps its filters and page number after a refresh.
 - **Accessible by test:** browser tests place an order with the keyboard alone and check contrast, labels and sideways scrolling at 360 px and on desktop.
 - **Out of scope:** payment and staff login.

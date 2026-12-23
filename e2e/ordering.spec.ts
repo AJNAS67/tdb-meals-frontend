@@ -108,7 +108,10 @@ test('very long names wrap instead of making the page scroll sideways', async ({
 })
 
 test('staff can cancel an order with the keyboard alone', async ({ page }) => {
-  await page.goto('/orders')
+  await page.goto('/')
+  await tabTo(page, page.getByRole('link', { name: 'Staff' }))
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('heading', { name: 'Orders' })).toBeFocused()
   const cancel = page.getByRole('button', { name: /^Cancel order TDB/ }).first()
   await cancel.waitFor()
   await expectAccessible(page)
