@@ -21,3 +21,6 @@ HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
 HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
   this.open = false
 }
+
+// jsdom only prints a warning for this one.
+window.scrollTo = () => undefined

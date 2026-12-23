@@ -75,7 +75,7 @@ export function OrderForm(props: OrderFormProps) {
       {/* aria-disabled while sending, not disabled, so keyboard focus stays here if it fails. */}
       <Button
         type="submit"
-        className="w-full aria-disabled:cursor-wait aria-disabled:opacity-60"
+        className="w-full"
         disabled={Boolean(blockedReason)}
         aria-disabled={isPending}
       >

@@ -71,7 +71,7 @@ e2e/            Playwright
 | `QuantityStepper` | P2 | Cart |
 | `ConfirmDialog` (native `<dialog>`) | P2 | P4 |
 | `Alert` | P3 | `QuerySection`, P4 |
-| `StatusBadge`, `Pagination` | P4 | Orders |
+| `Pagination` | P4 | Orders |
 
 ## Design
 
@@ -162,17 +162,18 @@ Each of P1 to P5: pull main, branch, small commits, checks pass, PR, line commen
 
 ### P4: orders list (`feature/p4-orders-list`)
 
-- [ ] Seed 50 orders around today from a fixed random seed, so a refresh shows the same list
-- [ ] `getOrders({ date, status, phone, page, pageSize })` returning items and totals; `cancelOrder`
-- [ ] Filters, phone search, 10 per page, cancel with confirmation
+- [x] Seed 50 orders around today, worked out from each order's index and not random, so a refresh shows the same list
+- [x] `getOrders({ date, status, phone, page })` returning items and totals; `cancelOrder`
+- [x] Filters, phone search, 10 per page, cancel with confirmation
 
 **Decisions**
 - The date is the meal date, since staff look up arriving pilgrims. Statuses are Confirmed, Collected and Cancelled; only Confirmed can be cancelled.
 - Filters and page live in the URL. Any filter change removes `page`; bad URL values are ignored; a page past the end shows the last page.
-- Phone search runs on Enter or the Search button and matches part of a number. The number appears in the URL, a privacy trade-off to state in the PR.
+- All filters are applied together with Enter or the Search button, so a half-typed date or number never starts a search. Today and Clear are one-press shortcuts. Phone search matches part of a number. The number appears in the URL, a privacy trade-off to state in the PR.
 - Old rows stay visible but dimmed while new ones load, with Cancel disabled on them.
-- A cancellation shows only after the API confirms it. Dialog buttons read "Cancel order" and "Keep order".
+- A cancellation shows only after the API confirms it. Dialog buttons read "Cancel order" and "Keep order". The dialog cannot be closed while the request runs, so a failure is always seen.
 - Cards on phones and aligned rows on desktop, from one set of markup.
+- The list is sorted by meal date, latest first, and is loaded again each time the page opens.
 - Data is in memory, so a refresh undoes new orders and cancellations. Staff login is out of scope. The README states both.
 
 **Tests:** status filter returns to page 1; filters and page restored from the URL; cancel updates the row; failed cancel keeps the dialog open; phone search.
@@ -213,3 +214,4 @@ Add a row only when something really happened. This is used in the walkthrough.
 | P2 | Saved the cart without watching for changes from other tabs | An old tab overwrote the cart: 3 meals added, 1 kept | Each tab now loads the cart when another tab changes it, with a test |
 | P3 | Emptied the cart as soon as navigation finished | "Your cart is empty" flashed up before the confirmation appeared | The confirmation is now drawn first (`flushSync`) |
 | P3 | A test checked the "Placing order…" state during a 50 ms delay | It passed or failed depending on how busy the machine was | The order now stays pending for the whole test |
+| P4 | The Clear button only removed filters from the URL | Text that was typed but not searched for stayed in the form | Clear now also empties the form, with a test |

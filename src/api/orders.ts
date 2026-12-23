@@ -3,17 +3,20 @@ import { normalisePhone } from '@/lib/phone'
 import { ApiError } from './errors'
 import { simulateNetwork } from './network'
 import { centres, diningHalls, meals } from './seed'
-import type { CreateOrderRequest, Order, OrderLine } from './types'
+import { calculateTotal, createSeedOrders, formatOrderId } from './seedOrders'
+import type { CreateOrderRequest, Order, OrderLine, OrdersPage, OrdersQuery } from './types'
 
 /** The most of one meal that a single order can contain. */
 export const MAX_QUANTITY = 20
 
-let orders: Order[] = []
+const PAGE_SIZE = 10
+
+let orders: Order[] = createSeedOrders(todayInIndia())
 let ordersByKey = new Map<string, Order>()
 
-/** For tests: empties the mock's order storage. */
-export function resetOrders(): void {
-  orders = []
+/** For tests: replaces the stored orders. */
+export function resetOrders(newOrders: Order[] = []): void {
+  orders = newOrders
   ordersByKey = new Map()
 }
 
@@ -34,6 +37,43 @@ export function createOrder(request: CreateOrderRequest): Promise<Order> {
     const order = buildOrder(request)
     orders.push(order)
     ordersByKey.set(request.idempotencyKey, order)
+    return order
+  })
+}
+
+/** One page of the matching orders, with the latest meal date first. */
+export function getOrders({ date, status, phone = '', page }: OrdersQuery): Promise<OrdersPage> {
+  return simulateNetwork(() => {
+    // A whole number may be typed with +91 or spaces; part of a number is matched as it is.
+    const digits = normalisePhone(phone) ?? phone.replace(/\D/g, '')
+    const matches = orders
+      .filter(
+        (order) =>
+          (!date || order.mealDate === date) &&
+          (!status || order.status === status) &&
+          order.phone.includes(digits),
+      )
+      .sort((a, b) => b.mealDate.localeCompare(a.mealDate) || b.id.localeCompare(a.id))
+
+    const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
+    const actualPage = Math.min(Math.max(1, page), pageCount)
+    const start = (actualPage - 1) * PAGE_SIZE
+    return {
+      orders: matches.slice(start, start + PAGE_SIZE),
+      total: matches.length,
+      page: actualPage,
+      pageCount,
+    }
+  })
+}
+
+/** Cancels a confirmed order. Cancelling it again changes nothing, so a retry is safe. */
+export function cancelOrder(orderId: string): Promise<Order> {
+  return simulateNetwork(() => {
+    const order = orders.find(({ id }) => id === orderId)
+    if (!order) throw new ApiError('NOT_FOUND', 'This order does not exist.')
+    if (order.status === 'collected') throw invalid('This order was already collected.')
+    order.status = 'cancelled'
     return order
   })
 }
@@ -63,14 +103,15 @@ function buildOrder(request: CreateOrderRequest): Order {
   })
 
   return {
-    id: `TDB-${String(orders.length + 1).padStart(6, '0')}`,
+    id: formatOrderId(orders.length + 1),
+    status: 'confirmed',
     centreName: centre.name,
     diningHallName: hall.name,
     pilgrimName,
     phone,
     mealDate: request.mealDate,
     lines,
-    total: lines.reduce((sum, line) => sum + line.price * line.quantity, 0),
+    total: calculateTotal(lines),
   }
 }
 
