@@ -22,11 +22,10 @@ export function CentreMeals({ centreId }: { centreId: string }) {
       />
       <QuerySection
         label="Meals"
-        status={meals.status}
+        query={meals}
         loadingText="Loading meals…"
         errorText="We could not load the meals."
         resultText={describeMatches(matches.length, searchText.trim())}
-        onRetry={() => void meals.refetch()}
       >
         <MealList meals={matches} />
       </QuerySection>

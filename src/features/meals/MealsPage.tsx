@@ -16,10 +16,9 @@ export function MealsPage() {
       <h1 className="text-2xl font-bold">Choose your meals</h1>
       <QuerySection
         label="Centre choice"
-        status={centres.status}
+        query={centres}
         loadingText="Loading pilgrim centres…"
         errorText="We could not load the pilgrim centres."
-        onRetry={() => void centres.refetch()}
       >
         <SelectField
           label="Pilgrim centre"
@@ -29,7 +28,7 @@ export function MealsPage() {
           onChange={(event) => setSearchParams({ centre: event.target.value })}
         />
       </QuerySection>
-      {centres.isSuccess && !centreId && (
+      {centres.data && !centreId && (
         <p className="text-muted">Select a centre to see its meals and prices.</p>
       )}
       {centreId && <CentreMeals centreId={centreId} />}

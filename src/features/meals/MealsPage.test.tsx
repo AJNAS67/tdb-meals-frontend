@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import { configureMockApi } from '@/api'
 import { renderApp } from '@/test/renderApp'
@@ -88,6 +88,21 @@ describe('failed loads', () => {
     expect(await findMealNames()).toContain('Veg Lunch Thali')
     await waitFor(() => expect(screen.getByRole('region', { name: 'Meals' })).toHaveFocus())
   })
+})
+
+test('keeps showing loaded meals when a background refresh fails', async () => {
+  const { queryClient } = renderApp('/?centre=pamba')
+  await findMealNames()
+
+  configureMockApi({ failureRate: 1 })
+  await queryClient.refetchQueries({ queryKey: ['meals'] })
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+  // The query library updates the screen a moment after the request ends.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 20)))
+
+  expect(queryClient.getQueryState(['meals', 'pamba'])?.status).toBe('error')
+  expect(await findMealNames()).toContain('Masala Dosa')
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument()
 })
 
 test('an unknown address shows a not found page', async () => {
