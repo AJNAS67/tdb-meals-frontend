@@ -1,0 +1,31 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Remove Tailwind's default palette so only the tokens below can be used. */
+  --color-*: initial;
+
+  --color-canvas: #fffbf5;
+  --color-surface: #ffffff;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
+  --color-line: #857b72;
+  --color-primary: #8a3310;
+  --color-primary-dark: #6e280c;
+  --color-danger: #b42318;
+  --color-danger-soft: #fef3f2;
+  --color-success: #166534;
+  --color-success-soft: #f0fdf4;
+  --color-focus: #1d4ed8;
+}
+
+@layer base {
+  body {
+    @apply min-h-dvh bg-canvas text-ink antialiased;
+  }
+
+  /* The gap keeps the blue ring readable next to the dark primary button. */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
